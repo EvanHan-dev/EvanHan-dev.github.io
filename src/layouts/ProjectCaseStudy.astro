@@ -1,0 +1,12 @@
+---
+import Portal from './Portal.astro';
+import '../styles/project-case-study.css';
+interface Props {title:string;description:string}
+const {title,description}=Astro.props;
+---
+<Portal title={title} description={description}>
+  <article class="portal-wrap case-study">
+    <a class="case-back" href="/portal/projects/">← All projects</a>
+    <slot/>
+  </article>
+</Portal>

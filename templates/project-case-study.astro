@@ -1,0 +1,27 @@
+---
+/* Copy to src/pages/portal/projects/<slug>.astro; replace placeholders before publishing. */
+import ProjectCaseStudy from '../../../layouts/ProjectCaseStudy.astro';
+import ProjectTerm from '../../../components/ProjectTerm.astro';
+const title='PROJECT TITLE';
+const description='프로젝트 한 줄 설명';
+---
+<ProjectCaseStudy title={title+' | EVAN Developers'} description={description}>
+  <header class="case-header">
+    <div class="section-label">CASE STUDY / NN</div>
+    <h1>{title}</h1><p class="case-lead">{description}</p>
+    <p>목표, 적용 환경, 개인의 핵심 기여를 확인된 사실로 작성.</p>
+    <div class="case-tags"><span>기술 태그</span></div>
+  </header>
+  <nav class="case-nav" aria-label="프로젝트 목차">
+    <a href="#role">담당 범위</a><a href="#technology">사용 기술</a><a href="#implementation">구현 과정</a><a href="#test">검증</a><a href="#incident">문제 해결</a><a href="#outcome">성과</a><a href="#skills">보유 역량</a>
+  </nav>
+  <section class="case-section" id="role"><div class="section-label">01 / OWNERSHIP</div><h2>담당 범위와 협업</h2><div class="role-grid"><section class="role-card"><h3>직접 수행</h3><p>개인 책임 및 구체적 기여.</p></section><section class="role-card secondary"><h3>협업 및 팀 범위</h3><p>타 담당자 책임 및 협업 관계.</p></section></div></section>
+  <section class="case-section" id="technology"><div class="section-label">02 / TECHNICAL CONTEXT</div><h2>사용 기술과 시스템 구조</h2><p><ProjectTerm id="example" label="기술 용어" name="용어의 정식 명칭" definition="일반적인 기술 정의" context="이 프로젝트에서의 실제 역할"/> · 실제 사용 기술, 관련 개념과 담당 범위를 구별.</p><div class="tech-context"><h3>시스템 개념도</h3><p>공개 가능한 독립 제작 도식과 설명으로 교체.</p></div></section>
+  <section class="case-section" id="implementation"><div class="section-label">03 / IMPLEMENTATION</div><h2>구현 및 수행 과정</h2><p>요구사항 → 설계 또는 구성 → 구현 → 검증.</p><div class="demo"><h3>동작 예시</h3><p>독립 제작한 시각화 또는 가상 시뮬레이션으로 교체. 실제 제어 시스템 아님을 명시.</p></div></section>
+  <section class="case-section" id="test"><div class="section-label">04 / VERIFICATION</div><h2>테스트 및 검증</h2><div class="test-step"><div class="step-number">01</div><div><h3>검증 단계</h3><p>테스트 조건, 확인 방법, 결과를 구분.</p></div></div></section>
+  <section class="case-section" id="incident"><div class="section-label">05 / ROOT CAUSE ANALYSIS</div><h2>트러블슈팅</h2><div class="issue"><h3>문제 사례</h3><dl><dt>문제</dt><dd>발생 현상</dd><dt>원인 분석</dt><dd>근거와 가설</dd><dt>개인 기여</dt><dd>직접 수행한 수정·검증</dd><dt>결과</dt><dd>확인된 결과와 최종 판단</dd></dl></div></section>
+  <section class="case-section" id="outcome"><div class="section-label">06 / OUTCOME</div><h2>결과 및 성과</h2><p>공개 허용된 성과와 측정 근거. 확인되지 않은 수치는 기재하지 않음. 합성 데이터는 실제 성과와 명확히 분리.</p></section>
+  <section class="case-section" id="skills"><div class="section-label">07 / CAPABILITIES</div><h2>보유 역량</h2><div class="role-grid"><section class="role-card"><h3>역량</h3><p>수행 근거 및 적용 가능한 범위.</p></section></div></section>
+  <aside class="case-disclosure">공개 범위 및 가상 자료 여부를 명시.</aside>
+  <div class="case-links"><a class="portal-button" href="/portal/projects/">← 프로젝트 목록</a></div>
+</ProjectCaseStudy>

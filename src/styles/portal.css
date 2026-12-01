@@ -54,7 +54,7 @@ p{color:var(--muted);margin:0 0 18px}
 .portal-code pre{padding:24px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.8 var(--mono)}
 .portal-section{padding-block:56px;border-bottom:1px solid var(--line)}
 .section-label{margin-bottom:10px}
-.identity-resources h2,.identity-topics h2,.identity-articles h2{font:500 clamp(31px,3.5vw,43px)/1.15 var(--display);letter-spacing:-.03em}
+.identity-resources h2,.identity-topics h2,.identity-articles h2{font:750 clamp(26px,3vw,34px)/1.35 var(--sans);letter-spacing:-.035em}
 .portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .portal-card{display:block;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--fg);box-shadow:var(--shadow);transition:border-color .18s,box-shadow .18s,transform .18s}
 a.portal-card:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-3px);box-shadow:0 12px 32px #59404b12}
@@ -85,3 +85,11 @@ a.portal-card:hover .portal-more span{transform:translate(2px,-2px)}
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:30px}.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-hero{padding:54px 0 64px}.portal-header nav{gap:16px}.identity-art{max-width:620px}}
 @media(max-width:520px){.portal-wrap{width:calc(100% - 32px)}.portal-grid{grid-template-columns:1fr}.header-inner{gap:12px}.portal-header nav{order:3;width:100%;gap:12px}.portal-header nav a{font-size:14px}.portal-section{padding-block:36px}.portal-hero{padding:42px 0 48px}.identity-hero h1{font-size:clamp(45px,10vw,60px)}.identity-hero p{font-size:17px}.identity-art-top{font-size:9px;letter-spacing:.03em}.identity-art-bottom{font-size:11px}.portal-card{padding:20px}.article{width:calc(100% - 32px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}a.portal-card:hover,.portal-more span{transform:none}}
+
+/* Featured case study */
+.featured-project{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:32px;align-items:center;margin:32px 0 40px;padding:32px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.featured-project h2{font-size:clamp(23px,3vw,32px);margin:12px 0}
+.featured-project .case-preview{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px}
+.case-preview svg{display:block;width:100%;height:auto;color:var(--accent)}
+.case-preview small{display:block;margin-top:12px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.featured-project{grid-template-columns:1fr;gap:20px;padding:22px}}

@@ -27,6 +27,7 @@ export const projects = [
 ];
 export const blogEntries = articles.map((a,i)=>({...a,tag:['Network','WPF','PLC'][i]}));
 export const searchEntries = [
+ {title:'AGV 현장 구축 및 양산 안정화',description:'AGV 운행 구성, PLC 연계, MQTT 장애 분석, 시운전 및 양산 대응 사례',href:'/portal/projects/agv-rollout/',tag:'PLC',type:'Projects'},
  ...guides.map(x=>({...x,type:'Docs'})),
  ...tools.map(x=>({...x,type:'Tools'})),
  ...blogEntries.map(x=>({...x,type:'Blog'})),

@@ -1,48 +1,85 @@
 ---
 import Portal from '../../../layouts/Portal.astro';
-const phases=[
- {label:'01 / PREPARATION',title:'운행 시나리오 구성',description:'공정별 진입·진출, 이동, 리프트 동작과 작업 조건을 기존 운행 관리 시스템에 구성했습니다.'},
- {label:'02 / COMMISSIONING',title:'설비 연계 및 시운전',description:'PLC 요청·준비·완료 신호, 공정 인터락, 구역 점유 조건을 확인하고 실제 운행 흐름을 검증했습니다.'},
- {label:'03 / TROUBLESHOOTING',title:'현장 장애 분석',description:'AGV 대기 및 이동 지연, 메시지 연계 이상을 분석하고 관련 설정과 로그를 대조했습니다.'},
- {label:'04 / PRODUCTION',title:'양산 대응 및 안정화',description:'실제 생산 환경에서 운행 상태와 공정 흐름을 모니터링하고 초기 이상 대응을 지원했습니다.'}
+import {dailyDemo,summarizeDays} from '../../../lib/agv-case-demo.mjs';
+const stats=summarizeDays(dailyDemo);
+const stages=[
+ {name:'제어 검수',en:'Unit verification',check:'개별 이동·정지·리프트 동작 및 상태 확인',pass:'명령과 상태 피드백 일치'},
+ {name:'통신 TEST',en:'Connectivity',check:'관제 명령 및 공정 신호 송수신 확인',pass:'요청·응답·상태의 일관성'},
+ {name:'무부하 TEST',en:'Dry run',check:'부하 없이 진입·이동·작업·진출 시나리오 검증',pass:'예상 순서대로 진행, 대기 조건 준수'},
+ {name:'FULL TEST',en:'Integrated test',check:'공정 연계와 작업 조건을 포함한 전체 흐름 확인',pass:'완료 상태 및 다음 작업 전이 검증'},
+ {name:'양산 대응',en:'Production support',check:'동시 운행 상태, 대기, 작업 흐름 및 이상 이력 확인',pass:'이상 발생 시 원인·조치·재검증 기록'}
 ];
-const issues=[
- {title:'공정 진입 대기와 이동 지연',problem:'설비와 AGV 간 준비·요청 신호의 타이밍 및 작업 조건에 따라 진입이 지연되는 현상.',action:'신호 상태와 작업 조건을 점검하고 인터락 및 상태 확인 흐름을 조정했습니다.',result:'공정 진입과 작업 흐름의 정상 동작을 확인했습니다.'},
- {title:'Sleep / Wake-up 연계 이상',problem:'메시지 토픽 연계 이상으로 일부 제어 기능이 정상적으로 동작하지 않았습니다.',action:'MQTT 중계 프로그램을 직접 구현해 우회 가능성을 검토했습니다. 이후 관련 소프트웨어 버전이 근본 원인으로 확인되었습니다.',result:'버전 업데이트 후 동작을 확인했으며, 추가 장애 지점과 운영 부담을 줄이기 위해 중계 프로그램은 최종 운영에 적용하지 않았습니다.'}
+const missions=[
+ ['01','진입 대기','공정 준비 확인','공정 진입 미션'],
+ ['02','공유 구역','점유 여부 확인','구역 진입 또는 대기'],
+ ['03','작업 위치','작업 조건 확인','리프트 동작 미션'],
+ ['04','작업 완료','완료 상태 확인','공정 진출 미션'],
+ ['05','다음 작업','다음 목적지 확인','이동 미션']
 ];
 ---
-<Portal title="AGV rollout &amp; stabilization | EVAN Developers" description="기존 AGV 운행 관리 시스템의 현장 구축, 연계 검증 및 양산 안정화 사례">
-  <article class="portal-wrap case-study">
-    <a class="case-back" href="/portal/projects/">← All projects</a>
-    <header class="case-header">
-      <div class="section-label">CASE STUDY / 01</div>
-      <h1>From commissioning<br/>to production.</h1>
-      <p class="case-lead">AGV 현장 구축 및 양산 안정화</p>
-      <p>기존 운행 관리 시스템을 실제 제조 환경에 적용하고, 설비와 이동 로봇 사이의 연계를 검증하며 생산 초기의 문제에 대응한 프로젝트입니다.</p>
-      <div class="case-tags"><span>Field integration</span><span>PLC</span><span>MQTT</span><span>Commissioning</span></div>
-    </header>
-    <div class="case-visual">
-      <svg viewBox="0 0 680 235" role="img" aria-label="공정 설비, 운행 관리, 이동 로봇 사이의 개념적 연계 구조">
-        <defs><linearGradient id="case-wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4ebdf"/><stop offset="1" stop-color="#e4dfee"/></linearGradient></defs>
-        <rect x="0" y="0" width="680" height="235" rx="10" fill="url(#case-wash)"/>
-        <path d="M178 118H274M406 118H502" stroke="#76506f" stroke-width="1.6" stroke-dasharray="5 5"/>
-        <path d="M265 112l9 6-9 6M493 112l9 6-9 6" stroke="#76506f" stroke-width="1.6" fill="none"/>
-        <g fill="#fff" stroke="#c5b4bd"><rect x="38" y="63" width="140" height="110" rx="12"/><rect x="274" y="63" width="132" height="110" rx="12"/><rect x="502" y="63" width="140" height="110" rx="12"/></g>
-        <g stroke="#76506f" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M85 88h46v28H85zM92 95h6m7 0h6m7 0h6M92 105h6m7 0h6m7 0h6"/><path d="M321 87h38v30h-38zM328 95h24m-24 7h16m-16 7h20"/><path d="M549 91h46v24h-46zM556 91v-7h32v7M556 116v5m32-5v5"/></g>
-        <g fill="#493d4a" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle" font-weight="600"><text x="108" y="143">Equipment</text><text x="340" y="143">Orchestration</text><text x="572" y="143">AGV fleet</text></g>
-        <g fill="#665d63" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle"><text x="108" y="159">Process signals</text><text x="340" y="159">Mission &amp; state</text><text x="572" y="159">Movement</text><text x="340" y="205">Conceptual overview · not a production architecture</text></g>
-      </svg>
-    </div>
-    <section class="case-section"><div class="section-label">01 / OVERVIEW</div><h2>프로젝트 개요</h2><p>목표는 이동 로봇이 공정의 상태에 맞춰 안전하게 진입하고 이송 작업을 수행하도록 운행 시나리오와 연계 조건을 검증하는 것이었습니다. 기존 플랫폼을 활용한 현장 구축 업무이며, 전체 플랫폼을 신규 개발한 프로젝트는 아닙니다.</p>
-      <dl class="case-facts"><div><dt>Project type</dt><dd>실제 제조 현장 적용</dd></div><div><dt>My role</dt><dd>운행 구성 · 연계 검증 · 현장 대응</dd></div><div><dt>Scope</dt><dd>시운전부터 양산 초기 지원까지</dd></div></dl>
-    </section>
-    <section class="case-section"><div class="section-label">02 / CONTRIBUTION</div><h2>담당 업무와 진행 과정</h2><div class="case-phases">{phases.map(p=><section class="portal-card"><div class="portal-kicker">{p.label}</div><h3>{p.title}</h3><p>{p.description}</p></section>)}</div><p>기존 AGV 연동 모듈의 개선이 필요한 부분은 담당 개발자에게 분석 결과와 수정 방향을 공유했습니다.</p></section>
-    <section class="case-section"><div class="section-label">03 / TROUBLESHOOTING</div><h2>문제 해결 사례</h2>{issues.map((issue,i)=><section class="case-issue"><div class="portal-kicker">ISSUE {String(i+1).padStart(2,'0')}</div><h3>{issue.title}</h3><dl><dt>Problem</dt><dd>{issue.problem}</dd><dt>Approach</dt><dd>{issue.action}</dd><dt>Result</dt><dd>{issue.result}</dd></dl></section>)}</section>
-    <section class="case-section"><div class="section-label">04 / OUTCOME</div><h2>결과와 배운 점</h2><ul><li>운행 시나리오 구성부터 현장 시운전, 설비 연계 검증, 양산 초기 대응까지 경험했습니다.</li><li>신호 하나의 정상 여부뿐 아니라 실제 작업 상태와 전체 공정 흐름을 함께 확인하는 중요성을 배웠습니다.</li><li>임시 우회책과 근본 원인 해결을 구분하고, 운영 복잡도를 줄이는 판단의 중요성을 배웠습니다.</li></ul></section>
-    <aside class="case-disclosure">공개용으로 재구성한 사례입니다. 고객·현장 식별 정보, 실제 구성도, 내부 설정 및 정량 생산 지표는 포함하지 않았습니다. 도식은 설명을 위한 개념도입니다.</aside>
-    <div class="case-links"><a class="portal-button" href="/portal/projects/">← 프로젝트 목록</a><a class="portal-button" href="/portal/docs/plc/">관련 기술 문서 →</a></div>
-  </article>
-</Portal>
+<Portal title="AGV rollout and stabilization | EVAN Developers" description="운행 구성부터 양산 지원까지, 개인 기여와 가상 재현으로 설명하는 프로젝트 사례">
+<article class="portal-wrap case-study">
+<a class="case-back" href="/portal/projects/">← All projects</a>
+<header class="case-header"><div class="section-label">CASE STUDY / 01 · FIELD EXPERIENCE</div><h1>From commissioning<br/>to production.</h1><p class="case-lead">AGV 현장 구축 및 양산 안정화</p><p>기존 운행 관제 플랫폼을 이해하고, 공정에 맞는 미션과 운행 로직을 구성해 실제 제조 환경의 연계 검증과 양산 대응을 수행한 경험입니다.</p><div class="case-tags"><span>Mission configuration</span><span>PLC integration</span><span>MQTT</span><span>Production support</span></div></header>
+<nav class="case-nav" aria-label="프로젝트 목차"><a href="#role">담당 범위</a><a href="#mission">운행 구성</a><a href="#test">시운전</a><a href="#incident">장애 분석</a><a href="#production">양산 지표</a><a href="#skills">보유 역량</a></nav>
+<section class="case-section" id="role"><div class="section-label">01 / OWNERSHIP</div><h2>무엇을 직접 담당했는가</h2><p>기존 관제 시스템의 운행 설정·로직 구성과 양산 대응을 담당했습니다. 플랫폼 전체나 AGV 통신 모듈을 처음부터 개발한 것은 아닙니다.</p>
+<div class="role-grid"><section class="role-card"><span class="portal-kicker">MY RESPONSIBILITY</span><h3>직접 수행</h3><ul><li>여러 AGV 및 공정의 수백 건 수준 미션 구성</li><li>진입·진출·이동·리프트 동작과 작업 조건 설정</li><li>공정 PLC Read/Write 연계 및 구역 점유 조건 확인</li><li>운행 지연 분석, 현장 검증, 양산 대응</li><li>MQTT 메시지 중계 프로그램 검토·구현</li></ul></section><section class="role-card secondary"><span class="portal-kicker">TEAM SCOPE</span><h3>협업 및 시스템 이해</h3><ul><li>기존 AGV 연동 프로그램의 명령·상태 구조 파악</li><li>연동 모듈의 개선 필요 사항을 담당 개발자에게 공유</li><li>휴대용 제어·에뮬레이터 등은 팀 개발 항목</li><li>안전 제어와 장비 설정은 팀의 검증 범위로 구분</li></ul></section></div>
+</section>
+<section class="case-section" id="mission"><div class="section-label">02 / MISSION DESIGN</div><h2>운행 시나리오를 어떻게 구성했는가</h2><p>운행은 단순히 목적지까지 이동하는 명령이 아닙니다. 공정별 작업을 진입·이동·리프트·진출 미션으로 분리하고, PLC의 준비 상태와 구역 점유 여부에 따라 다음 미션을 할당하도록 조건을 구성했습니다. 공정 간 간섭을 줄이기 위해 대기 상태와 진출 조건도 함께 확인했습니다.</p>
+<div class="demo"><div class="demo-head"><div><span class="portal-kicker">INTERACTIVE EXAMPLE</span><h3>Mission flow simulator</h3></div><span class="demo-label">가상 환경</span></div><p class="small">임의의 공정 A/B와 가상 상태를 사용한 교육용 예시입니다. 실제 경로, 신호 주소, 안전 로직은 아닙니다.</p>
+<svg class="route-map" viewBox="0 0 720 210" role="img" aria-label="가상 대기점, 공유 구역, 작업점, 진출점, 다음 작업점">
+<rect x="8" y="8" width="704" height="194" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="178" y="28" width="135" height="145" rx="8" fill="var(--soft)" stroke="var(--accent)" stroke-dasharray="4 4"/>
+<g fill="var(--muted)" font-size="12" text-anchor="middle"><text x="245" y="49">SHARED ZONE</text><text x="80" y="165">WAIT</text><text x="245" y="165">ENTRY</text><text x="400" y="165">WORK</text><text x="540" y="165">EXIT</text><text x="645" y="165">NEXT</text></g>
+<path d="M80 110H645" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+{[80,245,400,540,645].map(x=><circle cx={x} cy="110" r="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>)}
+<g id="demo-robot" transform="translate(80 110)"><rect x="-24" y="-18" width="48" height="36" rx="7" fill="#76506f" stroke="#fff" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">AGV</text></g>
+</svg>
+<div class="demo-controls"><label><input id="mission-ready" type="checkbox" checked/> 공정 준비 완료</label><label><input id="mission-occupied" type="checkbox"/> 공유 구역 점유</label><label><input id="mission-lift" type="checkbox" checked/> 작업 조건 충족</label></div>
+<div class="demo-result" aria-live="polite"><strong id="mission-state">COMPLETE</strong><span id="mission-reason">예시 작업 완료 · 진출</span></div></div>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>단계</th><th>확인 조건</th><th>다음 작업</th></tr></thead><tbody>{missions.map(row=><tr>{row.map(cell=><td>{cell}</td>)}</tr>)}</tbody></table></div><p class="small">위 조건과 흐름은 실제 수행 범위를 설명하기 위한 단순화 예시이며, 현장 설비의 안전 설계나 운전 지침으로 사용하지 않습니다.</p>
+</section>
+<section class="case-section" id="test"><div class="section-label">03 / COMMISSIONING</div><h2>시운전은 어떤 과정으로 진행했는가</h2><p>프로젝트에서는 개별 AGV 제어 검수, OLT, 현장 통신·무부하·FULL TEST 및 양산 대응을 수행했습니다. 개인 담당 영역에서는 구성한 미션의 실행과 연계 상태를 확인했습니다.</p>
+<div class="test-timeline">{stages.map((s,i)=><section class="test-step"><div class="step-number">{String(i+1).padStart(2,'0')}</div><div><div class="portal-kicker">{s.en}</div><h3>{s.name}</h3><p>{s.check}</p><p class="pass-line"><strong>확인 기준 예시</strong> · {s.pass}</p></div></section>)}</div>
+<p class="small">단계명은 프로젝트 수행 범위를 반영했으며, 확인 기준은 공개 설명을 위해 재구성한 예시입니다. 실제 시험 성적서나 개별 시험 합격 기록은 아닙니다.</p></section>
+<section class="case-section" id="incident"><div class="section-label">04 / ROOT CAUSE ANALYSIS</div><h2>현장 장애를 어떻게 해결했는가</h2><section class="issue"><div class="portal-kicker">INCIDENT 01 / WAITING &amp; CYCLE TIME</div><h3>운행 대기와 비효율적인 이동</h3><dl><dt>문제</dt><dd>운행 미션과 공정 조건에 따라 대기 또는 비효율적인 이동이 발생했습니다.</dd><dt>분석 및 조치</dt><dd>운행 조건, 경로와 미션 설정을 확인해 지연 구간을 파악하고 운행 구성을 개선했습니다.</dd><dt>결과</dt><dd>Cycle Time 개선 사례를 확보했습니다. 개선 전후 정량 수치는 공개하지 않습니다.</dd></dl></section>
+<section class="issue"><div class="portal-kicker">INCIDENT 02 / MQTT</div><h3>Sleep / Wake-up 메시지 연계 이상</h3><dl><dt>문제</dt><dd>수신 측에서 기존 메시지 토픽 형식을 정상 처리하지 못해 동작이 실패했습니다.</dd><dt>가설 및 구현</dt><dd>토픽 구독, 형식 변환, 재발행을 수행하는 중계 프로그램을 직접 구현해 우회 가능성을 검토했습니다.</dd><dt>근본 원인 및 최종 판단</dt><dd>수신 측 소프트웨어 버전 문제로 확인되어 업데이트 후 정상 동작을 확인했습니다. 중계 프로그램은 최종 운영에 적용하지 않았습니다.</dd></dl></section>
+<div class="demo"><div class="demo-head"><div><span class="portal-kicker">INTERACTIVE REPLAY</span><h3>메시지 장애 재현</h3></div><span class="demo-label">가상 로그</span></div><p class="small">실제 로그나 토픽 형식이 아닌, 장애 분석 과정을 설명하는 합성 시나리오입니다.</p>
+<div class="replay-buttons" role="group" aria-label="재현 단계"><button class="portal-button" type="button" data-wake="broken" aria-pressed="true">01 장애 발생</button><button class="portal-button" type="button" data-wake="bridge" aria-pressed="false">02 우회 검토</button><button class="portal-button" type="button" data-wake="fixed" aria-pressed="false">03 원인 해결</button></div>
+<div class="replay-console"><div class="console-top"><span>DEMO EVENT LOG</span><strong id="wake-state">NO RESPONSE</strong></div><pre id="wake-log" aria-live="polite">TX  demo/wake/robot-a
+CHECK  수신 측 형식 처리 이상
+WAIT  응답 없음
+ACTION  송수신 기록 및 버전 확인</pre></div></div></section>
+<section class="case-section" id="production"><div class="section-label">05 / PRODUCTION SUPPORT</div><h2>양산 단계에서는 무엇을 확인했는가</h2><p>여러 AGV의 동시 운행과 공정 간 간섭을 고려하며 상태 및 이상을 확인했습니다. 결과 보고서에는 일일 생산량, 직별 실적, 생산량 분포가 정리되어 있으며, 생산 실적과 운행 상태를 함께 검토하는 관점으로 대응했습니다. 생산량은 전체 공정 성과이며 개인 또는 AGV만의 기여로 해석할 수 없습니다.</p>
+<div class="demo"><div class="demo-head"><div><span class="portal-kicker">PRODUCTION DASHBOARD</span><h3>생산 현황 모니터링 예시</h3></div><span class="demo-label">합성 데이터 · 실제 실적 아님</span></div><p class="small">아래 8일의 모든 숫자는 설명을 위해 임의 생성한 가상 값입니다. 실제 생산량, 기간, 설비 수량 및 성과와 무관합니다.</p>
+<div class="kpi-grid">{[{name:'누적 생산',value:stats.total,unit:'대'},{name:'일평균',value:stats.average.toFixed(1),unit:'대'},{name:'최고 일일 생산',value:stats.peak,unit:'대'},{name:'가상 생산일',value:stats.days,unit:'일'}].map(k=><div class="kpi"><span>{k.name}</span><strong>{k.value}<small> {k.unit}</small></strong></div>)}</div>
+<div class="chart-legend"><span><i class="shift-a"></i> 1직</span><span><i class="shift-b"></i> 2직</span></div><div class="production-chart" aria-hidden="true">{dailyDemo.map(d=><div class="bar-col"><span>{d.a+d.b}</span><div class="bar-stack" style={'height:'+((d.a+d.b)/100*160)+'px'}><i class="shift-b" style={'flex:'+d.b}></i><i class="shift-a" style={'flex:'+d.a}></i></div><small>D{d.day}</small></div>)}</div>
+<div class="table-scroll"><table><caption>가상 일별 생산량 (대)</caption><thead><tr><th>가상 일자</th><th>1직</th><th>2직</th><th>합계</th></tr></thead><tbody>{dailyDemo.map(d=><tr><td>D{d.day}</td><td>{d.a}</td><td>{d.b}</td><td>{d.a+d.b}</td></tr>)}</tbody></table></div></div>
+<div class="role-grid"><section class="role-card"><h3>운영 중 확인 항목</h3><ul><li>미션 진행 및 대기 상태</li><li>통신·운행 이상 이력</li><li>공정 연계와 동시 운행 흐름</li><li>생산량 및 Cycle Time 추이</li></ul></section><section class="role-card secondary"><h3>이상 대응 흐름</h3><p>현상 확인 → 연관 상태 및 로그 분석 → 조치 방안 결정 → 동작 재검증 → 운영 반영 여부 판단</p><p class="small">지표 항목은 모니터링 관점을 설명하며 실제 수치나 개인 성과를 단정하지 않습니다.</p></section></div></section>
+<section class="case-section" id="skills"><div class="section-label">06 / CAPABILITIES</div><h2>이 경험으로 할 수 있게 된 것</h2><div class="role-grid">{[{title:'운행 로직 구성',desc:'공정 순서, 미션, 진입·진출 조건과 구역 점유를 함께 고려한 운행 설정.'},{title:'시스템 연계 분석',desc:'공정 PLC, 관제 시스템, AGV의 명령·상태 흐름을 따라 장애 범위를 좁히는 분석.'},{title:'메시지 처리 구현',desc:'MQTT 구독·변환·재발행을 이용한 우회 프로그램의 구현 및 검토.'},{title:'양산 대응',desc:'동시 운행 및 공정 흐름을 살펴보고, 조치 후 검증과 운영 복잡도까지 고려하는 판단.'}].map(s=><section class="role-card"><h3>{s.title}</h3><p>{s.desc}</p></section>)}</div></section>
+<aside class="case-disclosure">공개용으로 재구성한 프로젝트 사례입니다. 개인의 담당 범위와 팀의 개발 영역을 구분했으며 고객·현장 식별 정보, 실제 화면, 원본 로그, 정확한 설비 수량, 내부 설정, 생산 실적은 공개하지 않았습니다. 모든 시각화와 가상 시뮬레이션은 설명용이며 실제 제어 시스템이 아닙니다.</aside>
+<div class="case-links"><a class="portal-button" href="/portal/projects/">← 프로젝트 목록</a><a class="portal-button" href="/portal/docs/plc/">관련 기술 문서 →</a></div>
+</article></Portal>
+<script>
+import {missionDemo,wakeDemo} from '../../../lib/agv-case-demo.mjs';
+const ready=document.querySelector<HTMLInputElement>('#mission-ready');
+const occupied=document.querySelector<HTMLInputElement>('#mission-occupied');
+const lift=document.querySelector<HTMLInputElement>('#mission-lift');
+function updateMission(){
+ const r=missionDemo({ready:!!ready?.checked,occupied:!!occupied?.checked,liftReady:!!lift?.checked});
+ const state=document.querySelector('#mission-state'),reason=document.querySelector('#mission-reason'),robot=document.querySelector('#demo-robot');
+ if(state)state.textContent=r.state;if(reason)reason.textContent=r.reason;
+ robot?.setAttribute('transform','translate('+[80,245,400,540,645][r.node]+' 110)');
+}
+[ready,occupied,lift].forEach(el=>el?.addEventListener('change',updateMission));updateMission();
+const buttons=document.querySelectorAll<HTMLButtonElement>('[data-wake]');
+buttons.forEach(btn=>btn.addEventListener('click',()=>{
+ const r=wakeDemo(btn.dataset.wake);
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ const state=document.querySelector('#wake-state'),log=document.querySelector('#wake-log');
+ if(state)state.textContent=r.state;if(log)log.textContent=r.logs.join('\n');
+}));
+</script>
 <style>
-.case-study{max-width:920px;padding-block:42px 80px}.case-back{font-size:14px;font-weight:650}.case-header{padding:45px 0 26px}.case-header h1{font:750 clamp(34px,5vw,58px)/1.16 var(--sans);letter-spacing:-.045em;margin:14px 0 16px}.case-header .case-lead{font-size:23px;color:var(--fg);font-weight:650}.case-header>p{max-width:68ch}.case-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.case-tags span{font-size:12px;font-weight:600;border:1px solid var(--line);padding:4px 10px;border-radius:5px;color:var(--muted)}.case-visual svg{display:block;width:100%;height:auto}.case-section{padding:35px 0;border-bottom:1px solid var(--line)}.case-section h2{margin:7px 0 16px}.case-section p,.case-section li,.case-section dd{color:var(--fg);line-height:1.9}.case-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px 0;margin-bottom:0}.case-facts div{border-left:2px solid var(--line);padding-left:14px}.case-facts dt,.case-issue dt{font-size:13px;font-weight:700;color:var(--accent)}.case-facts dd,.case-issue dd{margin:4px 0 0}.case-facts dd{font-size:15px}.case-phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}.case-phases p{margin-bottom:0}.case-issue{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-top:16px}.case-issue dl{margin-bottom:0}.case-issue dt:not(:first-child){margin-top:16px}.case-disclosure{background:var(--panel);border-left:3px solid var(--accent);padding:16px;margin:28px 0;color:var(--muted);font-size:14px}.case-links{display:flex;gap:10px;flex-wrap:wrap}@media(max-width:600px){.case-facts,.case-phases{grid-template-columns:1fr}.case-header{padding-top:30px}.case-issue{padding:17px}}
+.case-study{max-width:1020px;padding-block:40px 80px}.case-back{font-size:14px;font-weight:650}.case-header{padding:44px 0 28px}.case-header h1{font:750 clamp(34px,5vw,58px)/1.16 var(--sans);letter-spacing:-.045em;margin:14px 0 16px}.case-lead{font-size:23px;color:var(--fg);font-weight:650}.case-header>p{max-width:70ch}.case-tags,.case-links{display:flex;gap:8px;flex-wrap:wrap}.case-tags span{font-size:12px;font-weight:600;border:1px solid var(--line);padding:4px 10px;border-radius:5px;color:var(--muted)}.case-nav{display:flex;gap:18px;flex-wrap:wrap;border-block:1px solid var(--line);padding:14px 0;font-size:14px;font-weight:650}.case-section{padding:42px 0;border-bottom:1px solid var(--line);scroll-margin-top:20px}.case-section h2{margin:7px 0 18px}.case-section p,.case-section li,.case-section dd{color:var(--fg);line-height:1.85}.role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.role-card,.issue{padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.role-card.secondary,.issue{background:var(--panel)}.role-card ul{padding-left:20px;margin-bottom:0}.role-card li{margin:6px 0;font-size:15px}.role-card p{margin-bottom:0}.case-section .small{font-size:13px;color:var(--muted)}.demo{margin:22px 0;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}.demo-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}.demo-head h3{margin:5px 0 10px}.demo-label{font-size:12px;background:var(--soft);color:var(--accent);padding:4px 9px;border-radius:5px;font-weight:700}.route-map{display:block;width:100%;height:auto}.demo-controls{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0;font-size:14px}.demo-controls label{display:flex;align-items:center;gap:6px;cursor:pointer}.demo-controls input{accent-color:var(--accent);width:17px;height:17px}.demo-result{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--panel);padding:12px 16px;border-radius:7px;font-size:14px}.demo-result strong{color:var(--accent);font:600 13px var(--mono)}.table-scroll{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;min-width:420px}th,td{border-bottom:1px solid var(--line);padding:9px 12px}th{background:var(--panel);color:var(--muted);font-weight:650}caption{text-align:left;color:var(--muted);font-size:13px;margin-bottom:7px}.test-timeline{margin:18px 0}.test-step{display:grid;grid-template-columns:42px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}.step-number{width:38px;height:38px;display:grid;place-items:center;background:var(--soft);color:var(--accent);border-radius:50%;font:600 13px var(--mono)}.test-step h3{margin:5px 0}.test-step p{margin:4px 0;font-size:16px}.test-step .pass-line{font-size:14px;color:var(--muted)}.issue{margin:16px 0}.issue dl{margin:0}.issue dt{margin-top:12px;font-size:13px;font-weight:700;color:var(--accent)}.issue dd{margin:5px 0}.replay-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.replay-buttons button{cursor:pointer}.replay-buttons button[aria-pressed=true]{background:var(--button);color:var(--button-fg);border-color:var(--button)}.replay-console{background:#29232c;color:#f6eff2;border-radius:8px;overflow:hidden}.console-top{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #5c505f;padding:10px 16px;font:12px var(--mono)}.console-top strong{color:#e5c1ad}.replay-console pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.9 var(--mono)}.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpi{border:1px solid var(--line);border-radius:7px;padding:14px}.kpi span{display:block;color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:26px;letter-spacing:-.035em}.kpi small{font-size:12px;font-weight:500}.chart-legend{display:flex;gap:14px;justify-content:end;font-size:12px;margin-top:20px}.chart-legend span{display:flex;gap:5px;align-items:center}.chart-legend i{width:10px;height:10px;border-radius:2px}.shift-a{background:#76506f}.shift-b{background:#d6a995}.production-chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px;align-items:end;border-bottom:1px solid var(--line);padding:8px 0}.bar-col{text-align:center;font-size:11px}.bar-stack{display:flex;flex-direction:column;max-width:44px;margin:4px auto;border-radius:4px 4px 0 0;overflow:hidden}.bar-col small{color:var(--muted)}.case-disclosure{background:var(--panel);border-left:3px solid var(--accent);padding:16px;margin:28px 0;color:var(--muted);font-size:14px}@media(max-width:650px){.role-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo,.issue,.role-card{padding:15px}.case-header{padding-top:30px}.case-section{padding:30px 0}.production-chart{gap:5px}.case-nav{gap:10px}}
 </style>

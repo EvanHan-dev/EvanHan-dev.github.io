@@ -3,7 +3,7 @@ import Portal from '../layouts/Portal.astro';
 import { resources, topics, articles } from '../data/portal';
 const icons = [
 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Zm0 12h14M9 8h6M9 12h4',
-'M4 5h16v14H4zM8 9l3 3-3 3m5 0h4',
+'M12 3 3 8l9 5 9-5-9-5ZM6 10v6c4 3 8 3 12 0v-6',
 'M4 7h16M4 17h16M9 4v6m6 4v6',
 'M12 3 21 8 12 13 3 8 12 3ZM3 12l9 5 9-5M3 16l9 5 9-5',
 'M4 7h6l2 2h8v11H4zM4 7V4h6l2 2h8v3',
@@ -14,32 +14,34 @@ const icons = [
   <section class="portal-hero identity-hero">
     <div class="portal-wrap hero-grid">
       <div class="identity-copy">
-        <div class="portal-kicker"><span class="identity-dot"></span> A SPACE FOR CURIOUS MINDS</div>
-        <h1>Stay curious.<br/><span class="identity-accent">Make it better.</span></h1>
-        <p>새로운 것을 이해하고, 발견한 것을 연결하고, 더 나은 방법을 찾아가는 공간.</p>
+        <div class="portal-kicker"><span class="identity-dot"></span> A PLACE TO GROW</div>
+        <h1>A little better,<br/><span class="identity-accent">every day.</span></h1>
+        <p>새로운 것을 발견하고, 배운 것을 기록하며, 조금씩 나아가는 공간.</p>
         <div class="portal-actions"><a class="portal-button primary" href="/portal/docs/">Explore documentation →</a><a class="portal-button" href="/portal/learn/">Start learning</a></div>
       </div>
       <div class="identity-art">
-        <div class="identity-art-top"><span>EVAN / A WORK IN PROGRESS</span><span>FIG. 01</span></div>
-        <svg viewBox="0 0 460 270" role="img" aria-label="호기심, 이해, 개선을 연결하는 열린 원과 경로">
+        <div class="identity-art-top"><span>THE ART OF BECOMING</span><span>01 — STUDY IN LIGHT</span></div>
+        <svg viewBox="0 0 480 310" role="img" aria-label="노을빛 하늘과 겹쳐진 아치, 열린 길을 표현한 추상 작품">
           <defs>
-            <linearGradient id="identity-orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2455eb"/><stop offset="1" stop-color="#7453c6"/></linearGradient>
-            <pattern id="identity-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="currentColor" stroke-opacity=".07"/></pattern>
+            <linearGradient id="sky" x1="0" y1="0" x2="0.85" y2="1"><stop stop-color="#f8efe4"/><stop offset=".48" stop-color="#e8c5b6"/><stop offset="1" stop-color="#b9b4d1"/></linearGradient>
+            <linearGradient id="arch" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf3"/><stop offset="1" stop-color="#d4b5a5"/></linearGradient>
+            <linearGradient id="veil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eae4f3"/><stop offset="1" stop-color="#9486aa"/></linearGradient>
+            <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8ede6"/><stop offset="1" stop-color="#e1d2cb"/></linearGradient>
+            <clipPath id="window"><rect x="22" y="8" width="436" height="294" rx="5"/></clipPath>
           </defs>
-          <rect x="0" y="0" width="460" height="270" fill="url(#identity-grid)"/>
-          <circle cx="230" cy="135" r="108" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-dasharray="2 7"/>
-          <circle cx="230" cy="135" r="75" fill="none" stroke="currentColor" stroke-opacity=".13"/>
-          <path d="M129 173A108 108 0 0 1 316 70" fill="none" stroke="url(#identity-orbit)" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M331 97A108 108 0 0 1 144 201" fill="none" stroke="url(#identity-orbit)" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M118 172 230 135 322 77M230 135 334 197" stroke="currentColor" stroke-opacity=".37" stroke-width="1.2" fill="none" stroke-dasharray="4 5"/>
-          <circle cx="129" cy="173" r="7" fill="#2455eb"/>
-          <circle cx="316" cy="70" r="7" fill="#7453c6"/>
-          <circle cx="334" cy="197" r="6" fill="#17836e"/>
-          <circle cx="230" cy="135" r="24" fill="currentColor" fill-opacity=".05"/>
-          <path d="M218 135h24m-12-12v24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <g fill="currentColor" font-size="11" font-family="monospace"><text x="18" y="167">01 / QUESTION</text><text x="321" y="52">02 / EXPLORE</text><text x="342" y="219">03 / REFINE</text></g>
+          <g clip-path="url(#window)">
+            <rect x="22" y="8" width="436" height="294" fill="url(#sky)"/>
+            <circle cx="332" cy="90" r="43" fill="#fff7e8" opacity=".83"/>
+            <path d="M22 196Q110 168 200 202T458 185V302H22Z" fill="#c1aec9" opacity=".45"/>
+            <path d="M22 235Q125 202 245 231T458 221V302H22Z" fill="url(#ground)"/>
+            <path d="M84 302V118A100 100 0 0 1 284 118V302H247V118A63 63 0 0 0 121 118V302Z" fill="url(#arch)"/>
+            <path d="M247 302V150A84 84 0 0 1 415 150V302H385V150A54 54 0 0 0 277 150V302Z" fill="url(#veil)" opacity=".74"/>
+            <path d="M121 302 207 231 247 231 198 302Z" fill="#fff9ef" opacity=".63"/>
+            <path d="M277 302 318 235 348 235 385 302Z" fill="#b3a3be" opacity=".24"/>
+            <path d="M52 267H432M52 283H432" stroke="#fff8f2" stroke-opacity=".36" stroke-width=".8"/>
+          </g>
         </svg>
-        <div class="identity-art-bottom"><span>Curiosity. Clarity. Progress.</span><span class="identity-status">Always learning</span></div>
+        <div class="identity-art-bottom"><span>Light, space &amp; possibility.</span><span class="identity-status">In progress, always.</span></div>
       </div>
     </div>
   </section>

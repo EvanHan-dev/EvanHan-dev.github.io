@@ -1,6 +1,14 @@
-# Evan Han — portfolio
+[**AGV 현장 구축 및 양산 안정화 — Project Case Study ↗**](https://evanhan-dev.github.io/portal/projects/agv-rollout/)
 
-An Astro portfolio and three independent technical notes. Projects are illustrative concepts, not claims about company work.
+[EVAN Developers 홈페이지](https://evanhan-dev.github.io/) · [전체 프로젝트](https://evanhan-dev.github.io/portal/projects/)
+
+# EVAN Developers — Quiet Reverie
+
+An Astro developer portal with technical documentation, learning labs, and public-safe project case studies. Real project experience is distinguished from independent demos and fictional visualizations.
+
+## Project DEFAULT
+
+The AGV case study is the reference for future project pages. Use the [project authoring standard](docs/project-default.md), [starter template](templates/project-case-study.astro), shared case study layout, styles, and contextual glossary component.
 
 ## Run locally
 
@@ -16,5 +24,5 @@ This project targets the **user site** repository `EvanHan-dev/EvanHan-dev.githu
 
 If using a project repository instead, update `site` and set `base` in `astro.config.mjs`, then change root-relative links and the favicon to honor that base path before deploying.
 
-Edit `src/pages/index.astro` and the files under `src/pages/blog/` to replace the sample content with approved personal work. Review material for confidential information before publishing.
+Add approved project content using the Project DEFAULT template and register it in the project listing and search. Review material for confidential information before publishing.
 

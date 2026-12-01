@@ -1,9 +1,57 @@
 ---
 import Portal from '../layouts/Portal.astro';
-import { resources,topics,articles } from '../data/portal';
-
+import { resources, topics, articles } from '../data/portal';
+const icons = [
+'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Zm0 12h14M9 8h6M9 12h4',
+'M4 5h16v14H4zM8 9l3 3-3 3m5 0h4',
+'M4 7h16M4 17h16M9 4v6m6 4v6',
+'M12 3 21 8 12 13 3 8 12 3ZM3 12l9 5 9-5M3 16l9 5 9-5',
+'M4 7h6l2 2h8v11H4zM4 7V4h6l2 2h8v3',
+'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'
+];
 ---
-<Portal><section class="portal-hero"><div class="portal-wrap hero-grid"><div><div class="portal-kicker">INDUSTRIAL SOFTWARE ENGINEERING</div><h1>Build better.<br/>Engineer <span style="color:var(--accent)">smarter.</span></h1><p>산업 자동화 개발자를 위한 기술 문서, 학습 콘텐츠, 개발 도구를 한 곳에서 만나보세요.</p><div class="portal-actions"><a class="portal-button primary" href="/portal/docs/">Explore documentation →</a><a class="portal-button" href="/portal/learn/">Start learning</a></div></div><div class="portal-code"><header>● ● ●　ControlService.cs · 개념 예제</header><pre><span class="syntax-keyword">public interface</span> <span class="syntax-type">IDeviceClient</span>{'\n{\n    '}<span class="syntax-type">Task</span> ConnectAsync();{'\n    '}<span class="syntax-type">Task&lt;DeviceState&gt;</span> ReadAsync();{'\n}\n\n'}<span class="syntax-comment">// Reliable by design.</span>{'\n'}<span class="syntax-keyword">await</span> device.ConnectAsync();</pre></div></div></section>
-<section class="portal-section"><div class="portal-wrap"><h2>Developer resources</h2><p>개발에 필요한 핵심 리소스를 탐색하세요.</p><div class="portal-grid">{resources.map(r=><a class="portal-card" href={'/portal/'+r.slug+'/'}><span class="portal-symbol">{r.icon}</span><h3>{r.title}</h3><p>{r.description}</p><span class="portal-more">Explore →</span></a>)}</div></div></section>
-<section class="portal-section"><div class="portal-wrap"><h2>Explore technologies</h2><p>기술 분야별 지식 라이브러리</p><div class="portal-grid">{topics.map((t,i)=><a class="portal-card" href={'/portal/docs/#topic-'+i}><span class="portal-symbol">{t.icon}</span><h3>{t.title}</h3><p>{t.description}</p><span class="portal-more">Explore →</span></a>)}</div></div></section>
-<section class="portal-section"><div class="portal-wrap"><h2>Engineering articles</h2><p>기존 기술 기록을 탐색하세요.</p>{articles.map(a=><a class="portal-entry" href={a.href}><h3>{a.title} →</h3><p>{a.description}</p></a>)}</div></section></Portal>
+<Portal>
+  <section class="portal-hero identity-hero">
+    <div class="portal-wrap hero-grid">
+      <div class="identity-copy">
+        <div class="portal-kicker"><span class="identity-dot"></span> A SPACE FOR CURIOUS MINDS</div>
+        <h1>Stay curious.<br/><span class="identity-accent">Make it better.</span></h1>
+        <p>새로운 것을 이해하고, 발견한 것을 연결하고, 더 나은 방법을 찾아가는 공간.</p>
+        <div class="portal-actions"><a class="portal-button primary" href="/portal/docs/">Explore documentation →</a><a class="portal-button" href="/portal/learn/">Start learning</a></div>
+      </div>
+      <div class="identity-art">
+        <div class="identity-art-top"><span>EVAN / A WORK IN PROGRESS</span><span>FIG. 01</span></div>
+        <svg viewBox="0 0 460 270" role="img" aria-label="호기심, 이해, 개선을 연결하는 열린 원과 경로">
+          <defs>
+            <linearGradient id="identity-orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2455eb"/><stop offset="1" stop-color="#7453c6"/></linearGradient>
+            <pattern id="identity-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="currentColor" stroke-opacity=".07"/></pattern>
+          </defs>
+          <rect x="0" y="0" width="460" height="270" fill="url(#identity-grid)"/>
+          <circle cx="230" cy="135" r="108" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-dasharray="2 7"/>
+          <circle cx="230" cy="135" r="75" fill="none" stroke="currentColor" stroke-opacity=".13"/>
+          <path d="M129 173A108 108 0 0 1 316 70" fill="none" stroke="url(#identity-orbit)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M331 97A108 108 0 0 1 144 201" fill="none" stroke="url(#identity-orbit)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M118 172 230 135 322 77M230 135 334 197" stroke="currentColor" stroke-opacity=".37" stroke-width="1.2" fill="none" stroke-dasharray="4 5"/>
+          <circle cx="129" cy="173" r="7" fill="#2455eb"/>
+          <circle cx="316" cy="70" r="7" fill="#7453c6"/>
+          <circle cx="334" cy="197" r="6" fill="#17836e"/>
+          <circle cx="230" cy="135" r="24" fill="currentColor" fill-opacity=".05"/>
+          <path d="M218 135h24m-12-12v24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <g fill="currentColor" font-size="11" font-family="monospace"><text x="18" y="167">01 / QUESTION</text><text x="321" y="52">02 / EXPLORE</text><text x="342" y="219">03 / REFINE</text></g>
+        </svg>
+        <div class="identity-art-bottom"><span>Curiosity. Clarity. Progress.</span><span class="identity-status">Always learning</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="portal-section identity-resources">
+    <div class="portal-wrap"><div class="section-label">01 / EXPLORE</div><h2>Developer resources</h2><p>궁금한 것을 발견하고, 이해한 것을 직접 활용해 보세요.</p>
+      <div class="portal-grid">{resources.map((r,i)=><a class="portal-card" href={'/portal/'+r.slug+'/'}><div class="card-top"><span class="portal-symbol"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[i]}/></svg></span><span class="card-index">{String(i+1).padStart(2,'0')}</span></div><h3>{r.title}</h3><p>{r.description}</p><span class="portal-more">Explore <span aria-hidden="true">↗</span></span></a>)}</div>
+    </div>
+  </section>
+  <section class="portal-section identity-topics">
+    <div class="portal-wrap"><div class="section-label">02 / UNDERSTAND</div><h2>Explore technologies</h2><p>기술 분야별 지식 라이브러리</p><div class="portal-grid">{topics.map((t,i)=><a class="portal-card" href={'/portal/docs/#topic-'+i}><span class="portal-symbol">{t.icon}</span><h3>{t.title}</h3><p>{t.description}</p><span class="portal-more">Explore →</span></a>)}</div></div>
+  </section>
+  <section class="portal-section identity-articles">
+    <div class="portal-wrap"><div class="section-label">03 / REFLECT</div><h2>Engineering articles</h2><p>생각을 기록하고 다시 살펴보는 기술 노트.</p>{articles.map(a=><a class="portal-entry" href={a.href}><h3>{a.title} →</h3><p>{a.description}</p></a>)}</div>
+  </section>
+</Portal>

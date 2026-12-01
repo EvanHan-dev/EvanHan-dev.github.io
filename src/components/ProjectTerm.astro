@@ -1,0 +1,58 @@
+---
+interface Props { id:string; label:string; name:string; definition:string; context:string }
+const {id,label,name,definition,context}=Astro.props;
+const tooltipId='project-term-'+id;
+---
+<span class="glossary-term" data-glossary>
+  <button type="button" class="glossary-trigger" aria-describedby={tooltipId} data-term-button>{label}</button>
+  <span class="glossary-tooltip" id={tooltipId} role="tooltip" hidden><strong>{name}</strong><span>{definition}</span><span class="glossary-context"><b>프로젝트에서</b> {context}</span></span>
+</span>
+<style>
+.glossary-term{display:inline;position:relative}
+.glossary-trigger{display:inline;color:var(--accent);font:inherit;font-weight:650;letter-spacing:inherit;background:none;border:0;padding:0 1px;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere;text-align:inherit}
+.glossary-trigger:hover{text-decoration-style:solid}
+.glossary-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.glossary-tooltip{position:fixed;z-index:1000;width:320px;max-width:calc(100vw - 24px);padding:15px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);box-shadow:0 12px 32px #493d4a26;font:400 14px/1.65 var(--sans);letter-spacing:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.glossary-tooltip[hidden]{display:none}
+.glossary-tooltip strong{display:block;font-size:14px;color:var(--accent);margin-bottom:6px}
+.glossary-tooltip>span{display:block}
+.glossary-context{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.glossary-context b{color:var(--fg)}
+</style>
+<script>
+type ActiveTerm={root:HTMLElement;button:HTMLButtonElement;tip:HTMLElement;pinned:boolean};
+let active:ActiveTerm|null=null;
+let hideTimer:ReturnType<typeof setTimeout>|undefined;
+function cancelHide(){if(hideTimer!==undefined){clearTimeout(hideTimer);hideTimer=undefined}}
+function close(){cancelHide();if(active){active.tip.hidden=true;active=null}}
+function position(){
+ if(!active)return;
+ const {button,tip}=active;const r=button.getBoundingClientRect();
+ if(r.bottom<0||r.top>window.innerHeight){close();return}
+ const width=tip.offsetWidth,height=tip.offsetHeight;
+ const left=Math.max(12,Math.min(r.left,window.innerWidth-width-12));
+ const top=r.bottom+7+height<=window.innerHeight-12?r.bottom+7:Math.max(12,r.top-height-7);
+ tip.style.left=left+'px';tip.style.top=top+'px';
+}
+function show(root:HTMLElement,button:HTMLButtonElement,tip:HTMLElement,pinned=false){
+ cancelHide();
+ if(active?.root===root){active.pinned=active.pinned||pinned;position();return}
+ close();active={root,button,tip,pinned};tip.hidden=false;position();
+}
+document.querySelectorAll<HTMLElement>('[data-glossary]').forEach(root=>{
+ const button=root.querySelector<HTMLButtonElement>('[data-term-button]');
+ const tip=root.querySelector<HTMLElement>('[role="tooltip"]');
+ if(!button||!tip)return;
+ root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')show(root,button,tip)});
+ root.addEventListener('pointerleave',e=>{
+  if(e.pointerType==='touch')return;
+  cancelHide();hideTimer=setTimeout(()=>{if(active?.root===root&&!active.pinned&&!button.matches(':focus-visible'))close()},160);
+ });
+ button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))show(root,button,tip)});
+ button.addEventListener('blur',()=>{if(active?.root===root&&!active.pinned&&!root.matches(':hover'))close()});
+ button.addEventListener('click',()=>{if(active?.root===root&&active.pinned)close();else show(root,button,tip,true)});
+});
+document.addEventListener('pointerdown',e=>{if(active&&e.target instanceof Node&&!active.root.contains(e.target))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+window.addEventListener('resize',position);window.addEventListener('scroll',position,{passive:true,capture:true});
+</script>

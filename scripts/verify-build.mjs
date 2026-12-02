@@ -8,6 +8,13 @@ async function locate(pathname){const local=resolve(root,'.'+decodeURIComponent(
 for(const route of required)await locate(route);
 const pages=(await walk(root)).filter(file=>file.endsWith('.html'));
 const errors=[];
+const home=await readFile(await locate('/'),'utf8');
+for(const id of ['activity','activity-daily','activity-weekly','activity-cumulative']){
+  if(!home.includes('id="'+id+'"'))errors.push('Homepage activity missing '+id);
+}
+const activityDays=[...home.matchAll(/data-detail="\d{4}-\d{2}-\d{2}/g)].length;
+if(activityDays!==365&&activityDays!==366)errors.push('Expected complete calendar year, got '+activityDays);
+
 const datedPages=required.filter(route=>route.startsWith('/portal/docs/') && route!=='/portal/docs/').concat(['/portal/projects/agv-rollout/','/blog/designing-for-connection/','/blog/wpf-mvvm/','/blog/from-signals-to-context/']);
 for(const route of datedPages){
   const html=await readFile(await locate(route),'utf8');

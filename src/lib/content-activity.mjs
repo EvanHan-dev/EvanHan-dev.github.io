@@ -1,4 +1,4 @@
-// Count distinct public article files touched per KST day, not commits or tokens.
+// Count unique non-merge commits reachable from the deployed revision per KST author date.
 const DAY=86400000;
 export function koreaDay(date){
   const parsed=new Date(date);
@@ -6,15 +6,17 @@ export function koreaDay(date){
   return new Date(parsed.getTime()+9*3600000).toISOString().slice(0,10);
 }
 export function parseActivity(log){
-  const days=new Map();
-  let day=null;
+  const days=new Map(),seen=new Set();
   for(const line of log.split(/\r?\n/)){
-    if(line.startsWith('DATE:')){day=koreaDay(line.slice(5));continue;}
-    if(!day||!/^src\/(?:content\/docs\/[^/]+\.md|pages\/blog\/[^/]+\.astro|pages\/portal\/projects\/[^/]+\.astro)$/.test(line))continue;
-    if(!days.has(day))days.set(day,new Set());
-    days.get(day).add(line);
+    if(!line.trim())continue;
+    const [sha,timestamp,...extra]=line.trim().split('\t');
+    if(!/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(sha)||!timestamp||extra.length)throw new Error('Invalid commit activity record');
+    if(seen.has(sha))continue;
+    const day=koreaDay(timestamp);
+    seen.add(sha);
+    days.set(day,(days.get(day)??0)+1);
   }
-  return Object.fromEntries([...days].map(([date,paths])=>[date,paths.size]));
+  return Object.fromEntries(days);
 }
 export function calendarActivity(counts,today){
   const year=Number(today.slice(0,4));

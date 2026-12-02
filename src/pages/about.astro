@@ -1,0 +1,54 @@
+---
+import Portal from '../layouts/Portal.astro';
+const areas = [
+ {number:'01',title:'Software development',tech:'C# · .NET · WPF · MVVM',description:'화면과 제어 로직, 데이터 접근의 책임을 분리하고 변경에 대응할 수 있는 소프트웨어 구조를 고민합니다.',href:'/portal/docs/architecture/'},
+ {number:'02',title:'Industrial integration',tech:'PLC · PIO · TCP/IP · MQTT',description:'장비와 상위 시스템 사이의 신호 및 메시지 흐름을 이해하고, 서로 다른 담당자와 연계 조건을 협의합니다.',href:'/portal/projects/agv-rollout/'},
+ {number:'03',title:'Robotics & embedded',tech:'ROS2 · STM32 · C · Python',description:'교육 과정에서 로봇 제어, 센서 연계, 임베디드 통신과 통합 시스템을 경험했습니다.',href:'#journey'}
+];
+const studies=[
+ {title:'Project CHORES',description:'협력형 청소 로봇 팀 프로젝트. STM32 명령 파싱, 모터 제어 및 명령 기록 기반 복귀 주행 구현을 담당했습니다.'},
+ {title:'PLC & Robot Arm',description:'컨베이어와 로봇팔의 물체 분류 실습. PLC 제어 로직과 통합 시퀀스 구성, 장비 동작 검증에 참여했습니다.'},
+ {title:'ROS2 Autonomous AGV',description:'자율주행 AGV 실습. TELEOP 구현, SLAM 연계 분석 및 통합 제어를 담당했습니다.'}
+];
+---
+<Portal title="About | EVAN Developers" description="설비 자동화 소프트웨어 개발자 한지원의 개발 철학, 프로젝트 경험과 학습 기록">
+<article class="portal-wrap about-page">
+  <a class="about-back" href="/">← Home</a>
+  <header class="about-hero">
+    <div class="about-mark" aria-hidden="true">
+      <svg viewBox="0 0 220 240" fill="none"><path d="M22 216V104a88 88 0 0 1 176 0v112M46 216V104a64 64 0 0 1 128 0v112" stroke="currentColor" stroke-width="1.1" opacity=".45"/><circle cx="173" cy="35" r="16" fill="#e5c1ad"/><path d="M110 25v24M98 37h24" stroke="currentColor" stroke-width="1.2" opacity=".6"/><text x="110" y="149" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="58">JH.</text><path d="M70 176h80" stroke="currentColor" stroke-width="1" opacity=".45"/></svg>
+      <span>DISCOVER · CONNECT · GROW</span>
+    </div>
+    <div><div class="section-label">ABOUT THE DEVELOPER</div>
+      <h1>Jiwon Han<span>.</span></h1>
+      <p class="about-role">한지원 · Automation Software Developer</p>
+      <h2>신뢰할 수 있는 흐름을 설계합니다.</h2>
+      <p>하드웨어와 소프트웨어, 그리고 사람이 함께 움직일 수 있는 시스템에 관심을 가지고 있습니다. 현재는 설비 자동화 소프트웨어를 개발하며 장비 제어, 시스템 연계와 운영 안정성을 함께 고민하고 있습니다.</p>
+      <p>단순히 기능이 동작하는 것에서 끝나지 않고, 왜 이렇게 설계해야 하는지, 문제가 발생했을 때 어떻게 원인을 찾을 수 있는지를 이해하고 싶습니다.</p>
+      <div class="portal-actions"><a class="portal-button primary" href="/portal/projects/">Explore my work →</a><a class="portal-button" href="https://github.com/EvanHan-dev">GitHub ↗</a></div>
+    </div>
+  </header>
+  <section class="about-section"><div class="section-label">01 / HOW I WORK</div><h2>개발하면서 중요하게 생각하는 것</h2>
+    <div class="about-principles">
+      <section><h3>이해하고 연결하기</h3><p>요구사항과 실제 시스템의 동작을 함께 이해하고, 서로 다른 기술과 담당자의 역할이 자연스럽게 연결되도록 고민합니다.</p></section>
+      <section><h3>변경에 대응하는 설계</h3><p>새로운 기능이 추가될 때 기존 코드에 미치는 영향을 줄이고, 각 객체와 서비스의 책임을 명확하게 나누는 구조를 지향합니다.</p></section>
+      <section><h3>검증하고 기록하기</h3><p>문제의 현상과 원인을 구분하고, 수정 이후의 동작을 확인하는 과정을 중요하게 생각합니다. 이해한 내용은 다시 활용할 수 있도록 기록합니다.</p></section>
+    </div>
+  </section>
+  <section class="about-section"><div class="section-label">02 / TECHNICAL FOCUS</div><h2>관심 분야와 기술 경험</h2>
+    <div class="about-areas">{areas.map(a=><a class="portal-card" href={a.href}><span class="portal-kicker">{a.number}</span><h3>{a.title}</h3><p class="about-tech">{a.tech}</p><p>{a.description}</p><span class="portal-more">Explore →</span></a>)}</div>
+    <p class="about-small">기술별 숙련도 점수 대신 적용 경험과 학습 방향을 구분하여 정리했습니다.</p>
+  </section>
+  <section class="about-section" id="journey"><div class="section-label">03 / THE JOURNEY</div><h2>배우는 과정에서 실제 현장으로</h2>
+    <div class="about-timeline">
+      <section><span class="portal-kicker">2023 / ACADEMIC BACKGROUND</span><h3>세종대학교 화학과 졸업</h3><p>화학을 전공한 이후 소프트웨어와 로보틱스 분야로 학습의 범위를 넓혔습니다.</p></section>
+      <section><span class="portal-kicker">2024–2025 / ROBOTICS TRAINING</span><h3>KG KAIROS · AI 로보틱스 교육</h3><p>임베디드 제어와 ROS2, PLC 및 로봇 시스템 연계 프로젝트를 통해 기술을 실제 동작으로 연결하는 방법을 학습했습니다.</p><div class="about-studies">{studies.map(s=><div><strong>{s.title}</strong><p>{s.description}</p></div>)}</div></section>
+      <section><span class="portal-kicker">PROFESSIONAL EXPERIENCE</span><h3>설비 자동화 소프트웨어 개발</h3><p>C#과 WPF 기반의 설비 소프트웨어 개발 및 산업 현장 연계 업무를 수행하고 있습니다. 고객사 요구사항을 H-ACS 운행 로직에 반영하고, PLC 담당자와 PIO 흐름을 협의하며 CT 개선과 양산 대응에 참여한 경험을 정리했습니다.</p><a class="about-work" href="/portal/projects/agv-rollout/"><span><small>SELECTED WORK / FIELD EXPERIENCE</small><strong>AGV 현장 구축 및 양산 안정화</strong><span>운행 로직 · PIO 협의 · Cycle Time 개선</span></span><span aria-hidden="true">↗</span></a></section>
+    </div>
+  </section>
+  <section class="about-section about-note"><div class="section-label">04 / A PLACE TO GROW</div><h2>이 공간을 만들어가는 이유</h2><p>배운 내용을 단순히 저장하기보다 어떤 문제에 적용할 수 있을지 생각하고 정리하고 싶습니다. 기술 문서와 실습, 프로젝트를 연결하며 조금씩 더 나은 개발자로 성장하는 과정을 남기고자 합니다.</p><div class="portal-actions"><a class="portal-button" href="/portal/docs/">Technical notes →</a><a class="portal-button" href="/portal/blog/">Engineering journal →</a></div></section>
+</article>
+</Portal>
+<style>
+.about-page{max-width:1050px;padding-block:40px 80px}.about-back{font-size:14px;font-weight:650}.about-hero{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);gap:48px;align-items:center;padding:48px 0 54px}.about-hero h1{font:500 clamp(48px,7vw,78px)/1.05 var(--display);letter-spacing:-.045em;margin:14px 0 8px}.about-hero h1 span{color:var(--accent)}.about-role{font-size:16px;color:var(--accent);font-weight:650;margin-bottom:24px}.about-hero h2{font-size:clamp(22px,3vw,30px)}.about-hero p:not(.about-role){font-size:16px}.about-mark{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:28px 20px;color:var(--accent)}.about-mark svg{width:min(100%,240px);height:auto}.about-mark>span{font-size:10px;letter-spacing:.12em;text-align:center;margin-top:16px}.about-section{border-top:1px solid var(--line);padding:36px 0}.about-section h2{margin-bottom:20px}.about-principles,.about-areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.about-principles>section{border-top:2px solid var(--line);padding-top:12px}.about-principles p,.about-areas p{font-size:15px}.about-areas .portal-card{padding:20px}.about-tech{color:var(--accent);font-size:13px!important;font-weight:650}.about-small{font-size:13px;margin-top:16px}.about-timeline{border-left:1px solid var(--line);margin-left:8px;padding-left:26px}.about-timeline>section{position:relative;padding:0 0 26px}.about-timeline>section:last-child{padding-bottom:0}.about-timeline>section:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--accent);position:absolute;left:-31px;top:7px}.about-timeline h3{margin:6px 0 8px}.about-timeline p{font-size:16px}.about-studies{display:grid;gap:10px;margin-bottom:12px}.about-studies>div{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:12px 16px}.about-studies p{margin:4px 0 0;font-size:14px}.about-work{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;color:var(--fg)}.about-work:hover{border-color:var(--accent);text-decoration:none}.about-work small,.about-work strong,.about-work span span{display:block}.about-work small{color:var(--accent);font-size:11px;letter-spacing:.07em}.about-work span span{color:var(--muted);font-size:13px}.about-work>span:last-child{color:var(--accent)}.about-note{padding-bottom:0}.about-note>p{max-width:65ch}@media(max-width:760px){.about-hero{grid-template-columns:1fr;gap:24px;padding:28px 0 36px}.about-mark{max-width:200px;padding:12px}.about-mark svg{width:120px}.about-mark>span{font-size:8px;margin-top:4px}.about-principles,.about-areas{grid-template-columns:1fr}.about-page{padding-block:24px 48px}.about-section{padding:28px 0}}
+</style>

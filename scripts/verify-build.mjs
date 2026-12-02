@@ -12,6 +12,7 @@ const home=await readFile(await locate('/'),'utf8');
 for(const id of ['activity','activity-daily','activity-weekly','activity-cumulative']){
   if(!home.includes('id="'+id+'"'))errors.push('Homepage activity missing '+id);
 }
+if(!home.includes('GitHub Activity')||!home.includes('https://github.com/EvanHan-dev/EvanHan-dev.github.io/commits/main/'))errors.push('Missing GitHub commit activity label or source link');
 const activityDays=[...home.matchAll(/data-detail="\d{4}-\d{2}-\d{2}/g)].length;
 if(activityDays!==365&&activityDays!==366)errors.push('Expected complete calendar year, got '+activityDays);
 

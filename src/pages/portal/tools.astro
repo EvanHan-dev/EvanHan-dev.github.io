@@ -1,16 +1,18 @@
 ---
 import Portal from '../../layouts/Portal.astro';
+import SqlJoinExplorer from '../../components/SqlJoinExplorer.astro';
 ---
 <Portal title="Developer Tools | EVAN DEVELOPERS">
 <div class="portal-wrap portal-inner-page">
 <div class="portal-kicker">DEVELOPER CENTER / UTILITIES</div><h1>Developer Tools</h1><p>설비 자동화 개발자를 위한 브라우저 기반 유틸리티. 입력 데이터는 서버로 전송하지 않습니다.</p>
-<nav class="tool-links" aria-label="도구 바로가기"><a href="#hex">HEX Converter</a><a href="#word">Bit &amp; Word</a><a href="#bbl">BBL</a><a href="#ascii">ASCII</a><a href="#pio">PLC Handshake</a></nav>
+<nav class="tool-links" aria-label="도구 바로가기"><a href="#hex">HEX Converter</a><a href="#word">Bit &amp; Word</a><a href="#bbl">BBL</a><a href="#ascii">ASCII</a><a href="#pio">PLC Handshake</a><a href="#join">SQL JOIN</a></nav>
 <div class="tool-grid">
 <section class="portal-card tool" id="hex"><div class="portal-kicker">01 / CONVERSION</div><h2>HEX Converter</h2><p>부호 없는 64비트 정수 변환 (접두사 제외).</p><label>입력 진법<select id="hex-base"><option value="10">Decimal</option><option value="16">Hexadecimal</option><option value="2">Binary</option></select></label><label>값<input id="hex-value" value="255" maxlength="64" autocomplete="off"/></label><pre id="hex-result" aria-live="polite"></pre></section>
 <section class="portal-card tool" id="word"><div class="portal-kicker">02 / BIT ANALYSIS</div><h2>Bit &amp; Word Analyzer</h2><p>비트를 클릭해 값을 변경할 수 있습니다. Bit 0은 LSB입니다.</p><div class="fields"><label>크기<select id="word-width"><option value="16">16 bit</option><option value="32">32 bit</option></select></label><label>입력 진법<select id="word-base"><option value="16">HEX</option><option value="10">DEC</option><option value="2">BIN</option></select></label></div><label>값<input id="word-value" value="00FF" maxlength="64" autocomplete="off"/></label><div id="bits" class="bit-grid" role="group" aria-label="비트 토글"></div><pre id="word-result" aria-live="polite"></pre></section>
 <section class="portal-card tool" id="bbl"><div class="portal-kicker">03 / POSITION</div><h2>BBL Formatter</h2><p>Bank 2자리 · Bay 3자리 · Level 2자리.</p><div class="fields"><label>Bank<input id="bank" inputmode="numeric" value="1" maxlength="2"/></label><label>Bay<input id="bay" inputmode="numeric" value="2" maxlength="3"/></label><label>Level<input id="level" inputmode="numeric" value="1" maxlength="2"/></label></div><pre id="bbl-result" aria-live="polite"></pre><small>위치 문자열 포맷만 검증하며 설비의 실제 위치 범위는 검증하지 않습니다.</small></section>
 <section class="portal-card tool" id="ascii"><div class="portal-kicker">04 / ENCODING</div><h2>ASCII Converter</h2><p>7비트 ASCII와 HEX 바이트를 상호 변환합니다.</p><label>방향<select id="ascii-mode"><option value="text">ASCII → HEX</option><option value="hex">HEX → ASCII</option></select></label><label>입력<textarea id="ascii-value" maxlength="4096" rows="3">ABC</textarea></label><pre id="ascii-result" aria-live="polite"></pre></section>
 <section class="portal-card tool wide" id="pio"><div class="portal-kicker">05 / SIMULATION</div><h2>PLC Handshake Simulator</h2><p>개념 학습용 상태 모델입니다. 실제 PLC 제어 규격, 안전 인터록, 타임아웃 시간은 설비별로 검증해야 합니다.</p><div id="signals" class="signal-grid" aria-label="신호 상태"></div><pre id="pio-result" aria-live="polite"></pre><div class="tool-links"><button type="button" class="portal-button primary" id="pio-next">Next step →</button><button type="button" class="portal-button" id="pio-fault">Timeout 발생</button><button type="button" class="portal-button" id="pio-reset">Reset (모의)</button></div></section>
+<SqlJoinExplorer/>
 </div></div>
 </Portal>
 <style>

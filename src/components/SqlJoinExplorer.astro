@@ -1,0 +1,51 @@
+---
+import {demoDevices,demoStatuses,joinTypes,joinRows} from '../lib/sql-join.mjs';
+---
+<section class="portal-card join-lab" id="join">
+  <div class="portal-kicker">06 / DATA RELATIONSHIPS</div>
+  <h2>SQL JOIN Explorer</h2>
+  <p>어떤 테이블을 기준으로 조회하는지 직접 선택하고, 결과에서 제외되거나 추가되는 행을 확인해 보겠습니다.</p>
+  <div class="join-sources">
+    <div><h3>Devices</h3><div class="join-scroll" tabindex="0" role="region" aria-label="장비 테이블"><table><thead><tr><th scope="col">Id</th><th scope="col">Name</th></tr></thead><tbody>{demoDevices.map(d=><tr><td>{d.id}</td><td>{d.name}</td></tr>)}</tbody></table></div></div>
+    <div><h3>DeviceStatus</h3><div class="join-scroll" tabindex="0" role="region" aria-label="상태 테이블"><table><thead><tr><th scope="col">DeviceId</th><th scope="col">Status</th></tr></thead><tbody id="join-source-status">{demoStatuses.map(s=><tr><td>{s.id}</td><td>{s.status}</td></tr>)}</tbody></table></div></div>
+  </div>
+  <fieldset class="join-controls" disabled id="join-controls"><legend>JOIN 유형</legend><div class="join-options">{joinTypes.map((t,i)=><label><input type="radio" name="join-type" value={t} checked={i===0}/><span>{t}</span></label>)}</div><label class="join-duplicate"><input type="checkbox" id="join-duplicate"/> D02의 상태 이력 한 건 추가</label></fieldset>
+  <pre id="join-query">SELECT d.Id, s.DeviceId, d.Name, s.Status<br/>FROM Devices AS d<br/>INNER JOIN DeviceStatus AS s<br/>ON d.Id = s.DeviceId;</pre>
+  <div class="join-result-heading"><h3>Query result</h3><span id="join-count">2 rows</span></div>
+  <div class="join-scroll" tabindex="0" role="region" aria-label="조인 결과"><table><thead><tr>{['d.Id','s.DeviceId','Name','Status'].map(h=><th scope="col">{h}</th>)}</tr></thead><tbody id="join-result">{joinRows(demoDevices,demoStatuses,'INNER').map(r=><tr>{r.map(v=><td>{v??'NULL'}</td>)}</tr>)}</tbody></table></div>
+  <p class="join-feedback" id="join-feedback" aria-live="polite">양쪽에서 일치하는 행의 조합을 반환합니다. 2개 결과 행.</p>
+  <small>가상 데이터 기반 등가 조인 모형입니다. 실제 SQL 실행, DB 연결 또는 데이터 전송은 수행하지 않습니다. ORDER BY가 없는 실제 SQL은 결과 순서를 보장하지 않습니다.</small>
+  <noscript><p>JavaScript가 비활성화되어 INNER JOIN 예시만 표시합니다.</p></noscript>
+  <p class="join-related"><a href="/portal/docs/database-join/">SQL JOIN 학습 문서 →</a></p>
+</section>
+<style>
+.join-lab{grid-column:1/-1;scroll-margin-top:24px;min-width:0;font-size:15px;letter-spacing:.01em}.join-lab h2{font-size:24px}.join-lab h3{font-size:17px;margin:12px 0 8px}.join-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.join-scroll{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px}.join-scroll table{width:100%;min-width:230px;border-spacing:0;text-align:left;font-size:14px}.join-scroll th,.join-scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left}.join-scroll th{background:var(--panel);color:var(--accent);font-weight:600}.join-scroll tr:last-child td{border-bottom:0}.join-scroll :global(td.is-null){color:var(--muted);font-style:italic}.join-scroll :global(tr.unmatched){background:var(--panel)}.join-controls{border:0;padding:0;margin:24px 0 14px;min-width:0}.join-controls legend{font-size:14px;font-weight:600;margin-bottom:8px}.join-options{display:flex;flex-wrap:wrap;gap:8px}.join-options label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-size:13px;cursor:pointer}.join-options input,.join-duplicate input{accent-color:var(--accent)}.join-options label:has(input:checked){background:var(--soft);border-color:var(--accent)}.join-duplicate{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}.join-lab pre{background:var(--code-bg);color:var(--code-fg);padding:16px;border-radius:8px;overflow:auto;font:13px/1.8 var(--mono);white-space:pre}.join-result-heading{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}.join-feedback{margin:14px 0 8px;font-size:14px}.join-lab small{display:block;color:var(--muted);font-size:12px}.join-related{margin:12px 0 0;font-size:14px}.join-scroll :global(tbody){animation:join-settle .18s ease-out}@keyframes join-settle{from{opacity:.75}to{opacity:1}}@media(prefers-reduced-motion:reduce){.join-scroll :global(tbody){animation:none}}@media(max-width:650px){.join-sources{grid-template-columns:1fr}.join-result-heading{gap:10px}}
+</style>
+<script>
+import {demoDevices,demoStatuses,joinRows} from '../lib/sql-join.mjs';
+const root=document.getElementById('join')!;
+const controls=root.querySelector<HTMLFieldSetElement>('#join-controls')!;
+const duplicate=root.querySelector<HTMLInputElement>('#join-duplicate')!;
+const explanations:Record<string,string>={'INNER':'양쪽에서 일치하는 행의 조합을 반환합니다.','LEFT':'왼쪽의 모든 행을 유지하고 일치하지 않는 오른쪽 값은 NULL로 표시합니다.','RIGHT':'오른쪽의 모든 행을 유지하고 일치하지 않는 왼쪽 값은 NULL로 표시합니다.','FULL OUTER':'양쪽의 모든 행을 포함하고 일치하지 않는 값을 NULL로 표시합니다.'};
+function renderRows(id:string,rows:(string|null)[][]){
+  const body=root.querySelector<HTMLTableSectionElement>('#'+id)!;
+  body.replaceChildren();
+  for(const row of rows){
+    const tr=document.createElement('tr');
+    if(row.includes(null))tr.className='unmatched';
+    for(const value of row){const td=document.createElement('td');td.textContent=value??'NULL';if(value===null)td.className='is-null';tr.append(td);}
+    body.append(tr);
+  }
+}
+function update(){
+  const type=root.querySelector<HTMLInputElement>('input[name="join-type"]:checked')!.value;
+  const statuses=duplicate.checked?[...demoStatuses,{id:'D02',status:'Idle'}]:demoStatuses;
+  const rows=joinRows(demoDevices,statuses,type);
+  renderRows('join-source-status',statuses.map(s=>[s.id,s.status]));
+  renderRows('join-result',rows);
+  root.querySelector('#join-query')!.textContent=['SELECT d.Id, s.DeviceId, d.Name, s.Status','FROM Devices AS d',type+' JOIN DeviceStatus AS s','ON d.Id = s.DeviceId;'].join('\n');
+  root.querySelector('#join-count')!.textContent=rows.length+' rows';
+  root.querySelector('#join-feedback')!.textContent=explanations[type]+' '+rows.length+'개 결과 행.'+(duplicate.checked?' D02에 두 상태 행이 존재하므로 일치하는 조합이 추가됩니다.':'');
+}
+controls.addEventListener('change',update);controls.disabled=false;
+</script>

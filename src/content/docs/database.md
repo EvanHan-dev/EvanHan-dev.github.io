@@ -115,3 +115,16 @@ public sealed class DeviceRepository(
 - [System Architecture](/portal/docs/architecture/)
 - [C# 비동기 프로그래밍](/portal/docs/csharp/)
 - [WPF & MVVM](/portal/docs/wpf/)
+
+## 데이터베이스 설계를 단계별로 학습하기
+
+- [SQL JOIN — 데이터의 관계 이해](/portal/docs/database-join/) — INNER, LEFT, RIGHT, FULL OUTER JOIN
+- [정규화 — 중복과 변경의 관계](/portal/docs/database-normalization/) — 키, 함수 종속, 참조 무결성
+- [Index — 조회 속도와 변경 비용](/portal/docs/database-index/) — 복합 인덱스 및 실행 계획
+- [Transaction — 하나의 업무 처리](/portal/docs/database-transaction/) — ACID, Commit, Rollback
+- [Dapper — C#과 DB 연결](/portal/docs/database-dapper/) — 매개변수, 매핑, 연결 수명
+- [Repository — 데이터 접근 책임](/portal/docs/database-repository/) — 조회 계약 및 테스트 구현
+- [Logging & History — 장애를 이해하는 기록](/portal/docs/database-logging/) — 업무 이력, 진단 로그 및 보존 정책
+- [동시성 제어 — 동시에 변경되는 데이터](/portal/docs/database-concurrency/) — rowversion, 충돌, 격리 수준
+
+[SQL JOIN Explorer](/portal/tools/#join)에서 가상 데이터의 조인 결과를 직접 비교할 수 있습니다.

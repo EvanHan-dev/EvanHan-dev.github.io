@@ -127,20 +127,80 @@ export const networkGuides = [
     "href": "/portal/docs/network-recovery/"
   }
 ];
-export const guides = [...coreGuides,...csharpGuides,...designGuides,...networkGuides];
+export const databaseGuides = [
+  {
+    "title": "SQL JOIN — 데이터의 관계 이해",
+    "description": "INNER, LEFT, RIGHT, FULL OUTER JOIN",
+    "icon": "JOIN",
+    "tag": "SQL",
+    "href": "/portal/docs/database-join/"
+  },
+  {
+    "title": "정규화 — 중복과 변경의 관계",
+    "description": "키, 함수 종속, 참조 무결성",
+    "icon": "DB",
+    "tag": "SQL",
+    "href": "/portal/docs/database-normalization/"
+  },
+  {
+    "title": "Index — 조회 속도와 변경 비용",
+    "description": "복합 인덱스 및 실행 계획",
+    "icon": "IDX",
+    "tag": "SQL",
+    "href": "/portal/docs/database-index/"
+  },
+  {
+    "title": "Transaction — 하나의 업무 처리",
+    "description": "ACID, Commit, Rollback",
+    "icon": "TX",
+    "tag": "SQL",
+    "href": "/portal/docs/database-transaction/"
+  },
+  {
+    "title": "Dapper — C#과 DB 연결",
+    "description": "매개변수, 매핑, 연결 수명",
+    "icon": "C#",
+    "tag": "SQL",
+    "href": "/portal/docs/database-dapper/"
+  },
+  {
+    "title": "Repository — 데이터 접근 책임",
+    "description": "조회 계약 및 테스트 구현",
+    "icon": "[ ]",
+    "tag": "SQL",
+    "href": "/portal/docs/database-repository/"
+  },
+  {
+    "title": "Logging & History — 장애를 이해하는 기록",
+    "description": "업무 이력, 진단 로그 및 보존 정책",
+    "icon": "LOG",
+    "tag": "SQL",
+    "href": "/portal/docs/database-logging/"
+  },
+  {
+    "title": "동시성 제어 — 동시에 변경되는 데이터",
+    "description": "rowversion, 충돌, 격리 수준",
+    "icon": "DB",
+    "tag": "SQL",
+    "href": "/portal/docs/database-concurrency/"
+  }
+];
+export const guides = [...coreGuides,...csharpGuides,...designGuides,...networkGuides,...databaseGuides];
 export const tools = [
  {title:'HEX Converter',description:'64비트 DEC · HEX · BIN 변환',href:'/portal/tools/#hex',tag:'Data'},
  {title:'Bit & Word Analyzer',description:'16/32비트 Signed · Unsigned 분석',href:'/portal/tools/#word',tag:'PLC'},
  {title:'BBL Formatter',description:'Bank 2자리, Bay 3자리, Level 2자리',href:'/portal/tools/#bbl',tag:'PLC'},
  {title:'ASCII Converter',description:'ASCII와 HEX 바이트 변환',href:'/portal/tools/#ascii',tag:'Network'},
- {title:'PLC Handshake Simulator',description:'신호 상태 전이와 타임아웃 학습',href:'/portal/tools/#pio',tag:'PLC'}
+ {title:'PLC Handshake Simulator',description:'신호 상태 전이와 타임아웃 학습',href:'/portal/tools/#pio',tag:'PLC'},
+ {title:'SQL JOIN Explorer',description:'가상 데이터로 조인 유형, NULL, 중복 결과를 확인하는 실습',href:'/portal/tools/#join',tag:'SQL'}
 ];
 export const learningPaths = [
  {level:'01 / BEGINNER',title:'Software fundamentals',description:'객체의 책임, 타입, 데이터 처리, 이벤트와 비동기 프로그래밍을 단계별로 학습합니다.',steps:[...csharpGuides,coreGuides[0],coreGuides[5]]},
  {level:'02 / INTERMEDIATE',title:'Desktop application development',description:'UI 상태 관리와 계층별 책임 분리',steps:[guides[1],guides[4]]},
  {level:'03 / PRACTICAL',title:'Industrial communication',description:'PLC Handshake, TCP 스트림 및 장애 대응',steps:[guides[2],guides[3],tools[4]]},
  {level:'04 / ENGINEERING',title:'Software design & reliability',description:'변경에 대응하는 구조, 의존성, 동시 실행, 상태 전이와 운영 안정성을 학습합니다.',steps:designGuides},
- {level:'05 / NETWORK',title:'Network communication & integration',description:'통신 계층부터 소켓 구현, 메시지 연계, API와 장애 복구까지 단계별로 학습합니다.',steps:networkGuides}
+ {level:'05 / NETWORK',title:'Network communication & integration',description:'통신 계층부터 소켓 구현, 메시지 연계, API와 장애 복구까지 단계별로 학습합니다.',steps:networkGuides},
+ {level:'06 / DATA',title:'Database design & integration',description:'데이터 관계, 설계, 조회 성능, 트랜잭션과 C# 연동을 학습합니다.',steps:[...databaseGuides,tools[5]]}
 ];
 export const layers = [
  {title:'UI Layer',description:'사용자 입력, 상태 표시 및 바인딩. 장비 통신은 직접 수행하지 않습니다.',href:guides[1].href,tag:'WPF'},

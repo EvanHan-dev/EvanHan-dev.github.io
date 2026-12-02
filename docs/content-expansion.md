@@ -1,0 +1,27 @@
+# Content-first expansion plan
+
+The existing EVAN Developers portal and Quiet Reverie design remain the foundation. This roadmap records the agreed long-term design direction; it does not require redesigning existing pages before publishing content.
+
+| Phase | Area | Long-term standard |
+|---|---|---|
+| 08 | Documentation | Concept, principles, example, practical use, failure handling, verification and exercises |
+| 09 | Learn | Learning roadmap, explanations, quizzes and labs |
+| 10 | Architecture | Visual system design, patterns and trade-offs |
+| 11 | Tools | Practical browser utilities and usage examples |
+| 12 | Journal | Technical exploration, learning, design, ideas and other interests |
+| 13 | Search | Connect articles, projects, tools and learning content |
+| 14 | Integration & QA | Consistent design, accessibility, build and interaction checks |
+
+## Working rules
+
+- Content first: enrich current pages and link related resources before introducing new sections or rebuilding navigation.
+- Cover software engineering broadly; do not limit the portal to industrial automation.
+- Documentation follows basics → practical application → extension. Identify code prerequisites, limitations, and verification methods.
+- A reusable default format should follow a mature reference, as established by Project DEFAULT.
+- Distinguish confirmed personal experience from general educational examples. No private work materials or fabricated accomplishments.
+- Use independently created diagrams and clearly labelled simulated data where useful.
+- Validate links, build and existing tests before merging. Code samples that have not been compiled must not be described as verified production code.
+
+## First content batch
+
+Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides. Subsequent batches add depth and related articles, exercises, and usage examples in the existing navigation.

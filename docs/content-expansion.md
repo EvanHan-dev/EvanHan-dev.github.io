@@ -42,3 +42,9 @@ Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides.
 - Display date and time in Asia/Seoul (KST); use complete ISO timestamps in semantic time elements. Rebuilding or redeploying does not reset the dates.
 - Full history is required for CI. New committed documents inherit dates automatically, while uncommitted local files without history show an unrecorded date.
 - Project completion periods are independent of writing dates. AGV completion is user-confirmed 2026-06; do not invent a specific day or time.
+
+## Homepage index and activity
+
+- The homepage is a concise index. Retain the signature hero, About link, section titles, short subtitles and navigation; keep detailed prose inside destination pages.
+- Annual activity counts unique public documentation, journal and project article files changed per KST date in non-merge Git commits reachable from the build revision. Multiple changes to the same file on the same day count once. This includes source-file maintenance and is not time spent, token use, or actual project execution.
+- The activity graph is built from real repository history; never fabricate daily activity or backdate it to match project completion dates. The year follows the KST build date, and the chart is refreshed on site rebuilds.

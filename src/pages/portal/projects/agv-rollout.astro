@@ -1,5 +1,6 @@
 ---
 import ProjectCaseStudy from '../../../layouts/ProjectCaseStudy.astro';
+import {agvCompletedMonth} from '../../../data/project-dates';
 import AgvTerm from '../../../components/AgvTerm.astro';
 import {agvGlossary,type AgvTermKey} from '../../../data/agv-glossary';
 const techGroups:{name:string;description:string;keys:AgvTermKey[]}[]=[{name:'Control & integration',description:'관제와 공정 연계, 운행 구성에 사용된 개념',keys:['agv','hacs','plc','pio','mission','interlock','zone','traffic','ct','olt']},{name:'Communication',description:'메시지와 네트워크 전송 방식',keys:['mqtt','broker','topic','tcp','udp','agent']},{name:'Device & connectivity',description:'무선 네트워크 연결과 입출력 동작 검증',keys:['km','p5g','wifi','adam','wake']}];
@@ -20,7 +21,7 @@ const missions=[
  ['05','다음 작업','다음 목적지 확인','이동 미션']
 ];
 ---
-<ProjectCaseStudy title="AGV rollout and stabilization | EVAN Developers" description="운행 구성부터 양산 지원까지, 개인 기여와 가상 재현으로 설명하는 프로젝트 사례">
+<ProjectCaseStudy sourcePath="src/pages/portal/projects/agv-rollout.astro" completedMonth={agvCompletedMonth} title="AGV rollout and stabilization | EVAN Developers" description="운행 구성부터 양산 지원까지, 개인 기여와 가상 재현으로 설명하는 프로젝트 사례">
 <header class="case-header"><div class="section-label">CASE STUDY / 01 · FIELD EXPERIENCE</div><h1>From commissioning<br/>to production.</h1><p class="case-lead">AGV 현장 구축 및 양산 안정화</p><p>고객사가 정의한 운행 시나리오를 기반으로 <AgvTerm term="hacs" id="hero-hacs"/>의 운행 로직을 구성하고, 고객사 및 <AgvTerm term="plc" id="hero-plc"/> 담당자와 AGV <AgvTerm term="pio" id="hero-pio"/> 신호 흐름을 협의했습니다. 특히 <AgvTerm term="ct" id="hero-ct" label="Cycle Time"/> 단축을 위한 운행 로직 개선에 적극적으로 기여하고 현장 검증과 양산 대응을 수행했습니다.</p><div class="case-tags"><span>Mission configuration</span><span>PIO coordination</span><span>Cycle Time optimization</span><span>MQTT</span><span>Production support</span></div></header>
 <nav class="case-nav" aria-label="프로젝트 목차"><a href="#role">담당 범위</a><a href="#technology">사용 기술</a><a href="#mission">운행 구성</a><a href="#test">시운전</a><a href="#incident">장애 분석</a><a href="#production">양산 지표</a><a href="#skills">보유 역량</a></nav>
 <section class="case-section" id="role"><div class="section-label">01 / OWNERSHIP</div><h2>무엇을 직접 담당했는가</h2><p>고객사가 정의한 전체 운행 시나리오를 H-ACS에서 실행할 수 있도록 운행 설정과 로직을 구성하고 양산 대응을 담당했습니다. 전체 시나리오의 원안 설계나 관제 플랫폼 및 AGV 통신 모듈의 신규 개발은 담당 범위가 아닙니다.</p>

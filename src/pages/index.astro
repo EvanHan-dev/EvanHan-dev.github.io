@@ -1,5 +1,6 @@
 ---
 import Portal from '../layouts/Portal.astro';
+import ContentActivity from '../components/ContentActivity.astro';
 import { resources, topics, articles } from '../data/portal';
 const icons = [
 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Zm0 12h14M9 8h6M9 12h4',
@@ -16,8 +17,8 @@ const icons = [
       <div class="identity-copy">
         <div class="portal-kicker"><span class="identity-dot"></span> A PLACE TO GROW</div>
         <h1>A little better,<br/><span class="identity-accent">every day.</span></h1>
-        <p>새로운 것을 발견하고, 배운 것을 기록하며, 조금씩 나아가는 공간.</p>
-        <a class="identity-about" href="/about/"><span class="identity-about-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 27V15a10 10 0 0 1 20 0v12M11 27V15a5 5 0 0 1 10 0v12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="25" cy="5" r="1.5" fill="currentColor"/></svg></span><span><strong>Meet the developer</strong><small>신뢰할 수 있는 흐름을 설계합니다.</small></span><span class="identity-about-arrow" aria-hidden="true">↗</span></a>
+        <p>발견하고, 기록하며, 성장하는 공간.</p>
+        <a class="identity-about" href="/about/"><span class="identity-about-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 27V15a10 10 0 0 1 20 0v12M11 27V15a5 5 0 0 1 10 0v12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="25" cy="5" r="1.5" fill="currentColor"/></svg></span><span><strong>Meet the developer</strong></span><span class="identity-about-arrow" aria-hidden="true">↗</span></a>
         <div class="portal-actions"><a class="portal-button primary" href="/portal/docs/">Explore documentation →</a><a class="portal-button" href="/portal/learn/">Start learning</a></div>
       </div>
       <div class="identity-art">
@@ -47,16 +48,17 @@ const icons = [
     </div>
   </section>
   <section class="portal-section identity-resources">
-    <div class="portal-wrap"><div class="section-label">01 / EXPLORE</div><h2>Developer resources</h2><p>궁금한 것을 발견하고, 이해한 것을 직접 활용해 보세요.</p>
-      <div class="portal-grid">{resources.map((r,i)=><a class="portal-card" href={'/portal/'+r.slug+'/'}><div class="card-top"><span class="portal-symbol"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[i]}/></svg></span><span class="card-index">{String(i+1).padStart(2,'0')}</span></div><h3>{r.title}</h3><p>{r.description}</p><span class="portal-more">Explore <span aria-hidden="true">↗</span></span></a>)}</div>
+    <div class="portal-wrap"><div class="section-label">01 / EXPLORE</div><h2>Developer resources</h2>
+      <div class="portal-grid">{resources.map((r,i)=><a class="portal-card" href={'/portal/'+r.slug+'/'}><div class="card-top"><span class="portal-symbol"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[i]}/></svg></span><span class="card-index">{String(i+1).padStart(2,'0')}</span></div><h3>{r.title}</h3><span class="home-subtitle">{r.description}</span></a>)}</div>
     </div>
   </section>
   <section class="portal-section identity-topics">
-    <div class="portal-wrap"><div class="section-label">02 / UNDERSTAND</div><h2>Explore technologies</h2><p>기술 분야별 지식 라이브러리</p><div class="portal-grid">{topics.map((t,i)=><a class="portal-card" href={'/portal/docs/#topic-'+i}><span class="portal-symbol">{t.icon}</span><h3>{t.title}</h3><p>{t.description}</p><span class="portal-more">Explore →</span></a>)}</div></div>
+    <div class="portal-wrap"><div class="section-label">02 / UNDERSTAND</div><h2>Explore technologies</h2><div class="portal-grid">{topics.map((t,i)=><a class="portal-card" href={'/portal/docs/#topic-'+i}><span class="portal-symbol">{t.icon}</span><h3>{t.title}</h3></a>)}</div></div>
   </section>
   <section class="portal-section identity-articles">
-    <div class="portal-wrap"><div class="section-label">03 / REFLECT</div><h2>Engineering articles</h2><p>생각을 기록하고 다시 살펴보는 기술 노트.</p>{articles.map(a=><a class="portal-entry" href={a.href}><h3>{a.title} →</h3><p>{a.description}</p></a>)}</div>
+    <div class="portal-wrap"><div class="section-label">03 / REFLECT</div><h2>Engineering articles</h2>{articles.map(a=><a class="portal-entry" href={a.href}><h3>{a.title} <span aria-hidden="true">↗</span></h3></a>)}</div>
   </section>
+  <ContentActivity/>
 </Portal>
 <style>
 .identity-about{display:inline-flex;align-items:center;gap:12px;color:var(--fg);padding:8px 0;margin-top:2px;border-bottom:1px solid var(--line);max-width:100%}.identity-about:hover{text-decoration:none;border-color:var(--accent)}.identity-about-mark{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;background:var(--soft);color:var(--accent);border-radius:50%}.identity-about-mark svg{width:26px;height:26px}.identity-about strong,.identity-about small{display:block}.identity-about strong{font-size:14px;font-weight:700;color:var(--accent)}.identity-about small{font-size:12px;color:var(--muted);line-height:1.6}.identity-about-arrow{margin-left:12px;color:var(--accent);font-size:17px;transition:transform .18s}.identity-about:hover .identity-about-arrow{transform:translate(2px,-2px)}@media(prefers-reduced-motion:reduce){.identity-about:hover .identity-about-arrow{transform:none}}
@@ -67,4 +69,21 @@ const icons = [
   .identity-art{animation:quiet-arrive .62s cubic-bezier(.2,.65,.3,1) both}
   @keyframes quiet-arrive{from{opacity:.72;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* Home is a quiet index, not a second copy of the content pages. */
+.identity-hero{padding-block:56px 64px}
+.identity-hero p{font-size:16px;margin-bottom:10px}
+.identity-hero .portal-actions{margin-top:20px}
+.identity-resources,.identity-topics,.identity-articles{padding-block:34px}
+.identity-resources h2,.identity-topics h2,.identity-articles h2{font-size:clamp(22px,2.5vw,29px);margin-bottom:18px}
+.identity-resources .portal-card{padding:18px 20px}
+.identity-resources .portal-card h3{font-size:17px;margin:10px 0 2px}
+.home-subtitle{font-size:13px;color:var(--muted);letter-spacing:.015em}
+.identity-topics .portal-card{display:flex;align-items:center;gap:12px;padding:13px 16px}
+.identity-topics .portal-card h3{font-size:15px;line-height:1.5;margin:0}
+.identity-topics .portal-symbol{height:34px;min-width:38px;font-size:12px}
+.identity-articles .portal-entry{padding:10px 0}
+.identity-articles .portal-entry h3{font-size:15px;line-height:1.65;margin:0;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.identity-articles .portal-entry h3 span{color:var(--accent)}
+@media(max-width:520px){.identity-hero{padding-block:34px 40px}.identity-resources,.identity-topics,.identity-articles{padding-block:26px}.identity-resources .portal-card{padding:16px}}
 </style>

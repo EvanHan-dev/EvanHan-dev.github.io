@@ -1,6 +1,7 @@
 ---
 import Portal from '../../../layouts/Portal.astro';
-import {guides} from '../../../data/knowledge';
+import {coreGuides,csharpGuides,designGuides,networkGuides} from '../../../data/knowledge';
+import '../../../styles/docs.css';
 export async function getStaticPaths(){
   const files=import.meta.glob('../../../content/docs/*.md',{eager:true});
   return Object.entries(files).map(([path,doc])=>({params:{slug:path.split('/').pop().replace('.md','')},props:{doc}}));
@@ -8,14 +9,35 @@ export async function getStaticPaths(){
 const {doc}=Astro.props;
 const {Content,frontmatter,getHeadings}=doc;
 const headings=getHeadings();
-
+const groups=[{label:'FOUNDATIONS',guides:coreGuides},{label:'C# FUNDAMENTALS',guides:csharpGuides},{label:'SOFTWARE DESIGN',guides:designGuides},{label:'NETWORK & COMMUNICATION',guides:networkGuides}];
 ---
-<Portal title={frontmatter.title+' | EVAN DEVELOPERS'}>
-<div class="portal-wrap doc-grid">
-<aside class="doc-side"><a href="/portal/docs/">← 전체 기술 문서</a><nav aria-label="기술 문서">{guides.map(t=><a href={t.href} aria-current={Astro.url.pathname===t.href?'page':undefined}>{t.title}</a>)}</nav></aside>
-<article class="doc-body"><div class="portal-kicker">DOCUMENTATION / PRACTICAL GUIDE</div><h1>{frontmatter.title}</h1><p>{frontmatter.description}</p><p class="doc-notice">독립 학습용 예제 · 코드 및 실제 시스템 적용 전 환경별 검증 필요</p><Content/></article>
-<aside class="doc-toc"><strong>이 페이지의 목차</strong><nav aria-label="문서 목차">{headings.map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav></aside>
-</div></Portal>
-<style>
-.doc-grid{display:grid;grid-template-columns:210px minmax(0,1fr) 180px;gap:32px;padding-block:40px;align-items:start;min-height:70vh}.doc-side,.doc-toc{position:sticky;top:24px;font-size:14px}.doc-grid nav{display:grid;gap:8px;margin-top:16px}.doc-grid nav a{padding:8px 10px;border-radius:6px;color:var(--muted)}.doc-grid nav a[aria-current]{background:var(--soft);color:var(--accent);font-weight:700}.doc-body{min-width:0}.doc-body h1{font-size:clamp(30px,4vw,46px)}.doc-body :global(h2){font-size:24px;margin-top:36px;scroll-margin-top:24px}.doc-body :global(pre){padding:20px;border-radius:8px;overflow:auto;font-size:14px}.doc-notice{background:var(--soft);border-left:3px solid var(--accent);padding:12px}@media(max-width:950px){.doc-grid{grid-template-columns:180px minmax(0,1fr)}.doc-toc{grid-column:2;grid-row:1;position:static}.doc-body{grid-column:2}.doc-side{grid-row:1/3}}@media(max-width:650px){.doc-grid{display:flex;flex-direction:column;gap:20px}.doc-side,.doc-toc{position:static;width:100%}.doc-body{width:100%;order:2}.doc-grid nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+<Portal title={frontmatter.title+' | EVAN DEVELOPERS'} description={frontmatter.description}>
+  <div class="portal-wrap doc-grid">
+    <aside class="doc-side">
+      <a class="doc-back" href="/portal/docs/">← 전체 기술 문서</a>
+      <details class="doc-menu" id="doc-library-menu" open>
+        <summary>문서 라이브러리</summary>
+        <nav aria-label="기술 문서">
+          {groups.map(g=><section><span class="doc-nav-label">{g.label}</span>{g.guides.map(t=><a href={t.href} aria-current={Astro.url.pathname===t.href?'page':undefined}>{t.title}</a>)}</section>)}
+        </nav>
+      </details>
+    </aside>
+    <aside class="doc-toc">
+      <details class="doc-menu" id="doc-contents-menu" open>
+        <summary>이 페이지의 목차</summary>
+        <nav aria-label="문서 목차">{headings.map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>
+      </details>
+    </aside>
+    <article class="doc-body">
+      <header class="doc-heading"><div class="portal-kicker">DOCUMENTATION / PRACTICAL GUIDE</div><h1>{frontmatter.title}</h1><p class="doc-description">{frontmatter.description}</p></header>
+      <p class="doc-notice">독립 학습용 예제 · 코드 및 실제 시스템 적용 전 환경별 검증 필요</p>
+      <div class="doc-content"><Content/></div>
+    </article>
+  </div>
+</Portal>
+<script>
+const library=document.querySelector<HTMLDetailsElement>('#doc-library-menu');
+const contents=document.querySelector<HTMLDetailsElement>('#doc-contents-menu');
+if(library && matchMedia('(max-width:900px)').matches)library.open=false;
+if(contents && matchMedia('(max-width:1240px)').matches)contents.open=false;
+</script>

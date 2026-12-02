@@ -1,7 +1,52 @@
 import { topics, articles } from './portal';
 const slugs = ['csharp','wpf','plc','network','architecture','database'];
 const tags = ['C#','WPF','PLC','Network','Architecture','SQL'];
-export const guides = topics.map((t,i)=>({...t,tag:tags[i],href:'/portal/docs/'+slugs[i]+'/'}));
+export const coreGuides = topics.map((t,i)=>({...t,tag:tags[i],href:'/portal/docs/'+slugs[i]+'/'}));
+export const csharpGuides = [
+  {
+    "title": "객체지향 — 책임을 나누는 이유",
+    "description": "클래스의 책임, 캡슐화, 변경 범위와 객체 조합",
+    "icon": "C#",
+    "tag": "C#",
+    "href": "/portal/docs/csharp-oop/"
+  },
+  {
+    "title": "Interface — 구현을 교체할 수 있는 구조",
+    "description": "장비·API 교체, 생성자 주입, 가상 구현 테스트",
+    "icon": "C#",
+    "tag": "C#",
+    "href": "/portal/docs/csharp-interface/"
+  },
+  {
+    "title": "Generics — 타입에 맞는 공통 구조",
+    "description": "타입 안전성, 결과 모델 및 타입 제약",
+    "icon": "C#",
+    "tag": "C#",
+    "href": "/portal/docs/csharp-generics/"
+  },
+  {
+    "title": "Delegate — 동작을 전달하는 방법",
+    "description": "Action, Func, Predicate와 로그 필터링",
+    "icon": "C#",
+    "tag": "C#",
+    "href": "/portal/docs/csharp-delegate/"
+  },
+  {
+    "title": "Event — 상태 변화 전달",
+    "description": "이벤트 구독, 수명 관리 및 UI 스레드",
+    "icon": "C#",
+    "tag": "C#",
+    "href": "/portal/docs/csharp-event/"
+  },
+  {
+    "title": "컬렉션과 LINQ — 데이터 조회",
+    "description": "List, Dictionary, LINQ, 지연 실행 및 스냅샷",
+    "icon": "C#",
+    "tag": "C#",
+    "href": "/portal/docs/csharp-linq/"
+  }
+];
+export const guides = [...coreGuides,...csharpGuides];
 export const tools = [
  {title:'HEX Converter',description:'64비트 DEC · HEX · BIN 변환',href:'/portal/tools/#hex',tag:'Data'},
  {title:'Bit & Word Analyzer',description:'16/32비트 Signed · Unsigned 분석',href:'/portal/tools/#word',tag:'PLC'},
@@ -10,7 +55,7 @@ export const tools = [
  {title:'PLC Handshake Simulator',description:'신호 상태 전이와 타임아웃 학습',href:'/portal/tools/#pio',tag:'PLC'}
 ];
 export const learningPaths = [
- {level:'01 / BEGINNER',title:'Software fundamentals',description:'C# 비동기 프로그래밍과 데이터 접근의 기초',steps:[guides[0],guides[5]]},
+ {level:'01 / BEGINNER',title:'Software fundamentals',description:'객체의 책임, 타입, 데이터 처리, 이벤트와 비동기 프로그래밍을 단계별로 학습합니다.',steps:[...csharpGuides,coreGuides[0],coreGuides[5]]},
  {level:'02 / INTERMEDIATE',title:'Desktop application development',description:'UI 상태 관리와 계층별 책임 분리',steps:[guides[1],guides[4]]},
  {level:'03 / PRACTICAL',title:'Industrial communication',description:'PLC Handshake, TCP 스트림 및 장애 대응',steps:[guides[2],guides[3],tools[4]]}
 ];

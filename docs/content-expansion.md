@@ -35,3 +35,10 @@ Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides.
 - Separate independently authored examples from confirmed project experience; keep internal work material private.
 - End with where the concept can be applied, a concrete experiment, and related learning.
 - This is a writing guideline inferred from the user's requested tone, not a claim of model retraining.
+
+## Content dates
+
+- Document and journal pages use their earliest Git source commit as the first recorded date and latest source commit as the revision date. These are repository record timestamps, not claims about earlier offline writing or publication times.
+- Display date and time in Asia/Seoul (KST); use complete ISO timestamps in semantic time elements. Rebuilding or redeploying does not reset the dates.
+- Full history is required for CI. New committed documents inherit dates automatically, while uncommitted local files without history show an unrecorded date.
+- Project completion periods are independent of writing dates. AGV completion is user-confirmed 2026-06; do not invent a specific day or time.

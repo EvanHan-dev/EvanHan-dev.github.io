@@ -25,3 +25,7 @@ Adapt section names to the domain; omit inapplicable elements rather than invent
 - Run `node --test tests/*.test.mjs`, `npm run build`, and `node scripts/verify-build.mjs`; review desktop/mobile and keyboard interactions; merge after CI succeeds.
 
 The starter lives outside the routed pages and is not deployed as a placeholder.
+
+## Project dates
+
+Supply the source file path to the shared layout. Set completedMonth (YYYY-MM) only when confirmed and appropriate for public disclosure. The record and revision timestamps come from Git history and remain separate from the project completion month. Never invent a day or time for a month-only milestone.

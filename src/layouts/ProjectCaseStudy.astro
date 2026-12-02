@@ -1,12 +1,14 @@
 ---
 import Portal from './Portal.astro';
+import ContentDates from '../components/ContentDates.astro';
 import '../styles/project-case-study.css';
-interface Props {title:string;description:string}
-const {title,description}=Astro.props;
+interface Props {title:string;description:string;sourcePath:string;completedMonth?:string}
+const {title,description,sourcePath,completedMonth}=Astro.props;
 ---
 <Portal title={title} description={description}>
   <article class="portal-wrap case-study">
     <a class="case-back" href="/portal/projects/">← All projects</a>
+    <ContentDates sourcePath={sourcePath} completedMonth={completedMonth}/>
     <slot/>
   </article>
 </Portal>

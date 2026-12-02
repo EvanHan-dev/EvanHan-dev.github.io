@@ -1,0 +1,18 @@
+---
+import {contentDates,formatKoreanDate} from '../lib/content-dates.mjs';
+interface Props {sourcePath:string;completedMonth?:string}
+const {sourcePath,completedMonth}=Astro.props;
+if(completedMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(completedMonth))throw Error('Invalid project completion month');
+const dates=contentDates(sourcePath);
+---
+<div class="content-dates" aria-label="콘텐츠 날짜">
+  {completedMonth && <span class="project-completion"><span class="date-label">프로젝트 완료</span><time datetime={completedMonth}>{completedMonth.replace('-','.')}</time></span>}
+  {dates ? <><span class="document-created"><span class="date-label">최초 기록</span><time datetime={dates.createdAt}>{formatKoreanDate(dates.createdAt)}</time></span>{Date.parse(dates.updatedAt)!==Date.parse(dates.createdAt) && <span class="document-updated"><span class="date-label">문서 수정</span><time datetime={dates.updatedAt}>{formatKoreanDate(dates.updatedAt)}</time></span>}</> : <span>작성 시각 미기록</span>}
+</div>
+<style>
+.content-dates{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;color:var(--muted,#665d63);font:400 12px/1.7 'Noto Sans KR','Manrope',system-ui,sans-serif;letter-spacing:.015em;margin:12px 0 8px}
+.content-dates>span{display:inline-flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.date-label{font-weight:600;color:var(--accent,#76506f)}
+.content-dates time{font-variant-numeric:tabular-nums}
+.project-completion time{font-weight:650;color:var(--fg,#39343c)}
+</style>

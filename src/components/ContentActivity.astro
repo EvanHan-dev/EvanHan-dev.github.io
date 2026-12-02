@@ -1,21 +1,28 @@
 ---
-import {execFileSync} from 'node:child_process';
-import {koreaDay,parseActivity,calendarActivity,activityLevel} from '../lib/content-activity.mjs';
+import {koreaDay,calendarActivity,activityLevel} from '../lib/content-activity.mjs';
+import {fetchCommitActivity} from '../lib/github-commit-activity.mjs';
 const today=koreaDay(new Date());
-const log=execFileSync('git',['log','HEAD','--no-merges','--format=%H%x09%aI'],{encoding:'utf8',maxBuffer:16*1024*1024});
-const data=calendarActivity(parseActivity(log),today);
+const privateToken=process.env.GH_ACTIVITY_READ_TOKEN;
+let result;
+try {
+  result=await fetchCommitActivity({login:'EvanHan-dev',today,token:privateToken||process.env.GH_TOKEN,includePrivate:Boolean(privateToken)});
+  console.info('GitHub commit activity: fetched '+result.scope+' account counts');
+} catch {
+  console.warn('GitHub commit activity: unavailable (no account counts published)');
+}
+const data=calendarActivity(result?.counts??{},today);
 const cells=data.weeks.flatMap(w=>w.days);
 const max=Math.max(1,...data.weeks.map(w=>w.count));
 const last=data.weeks.filter(w=>!w.future);
 const line=last.map(w=>((w.index+.5)*16)+','+(104-w.cumulative/Math.max(1,data.total)*86)).join(' ');
 ---
-<section class="portal-section activity-section" id="activity" aria-labelledby="activity-title">
+<section class="portal-section activity-section" id="activity" data-status={result?'available':'unavailable'} aria-labelledby="activity-title">
   <div class="portal-wrap">
     <div class="activity-heading">
-      <div><div class="section-label">04 / GROW</div><h2 id="activity-title">GitHub Activity</h2><p class="activity-sub">{data.year} · GitHub 커밋 기록</p></div>
-      <fieldset class="activity-controls" hidden><legend class="activity-sr">활동 표시 방식</legend>{['일별','주간','누적'].map((name,i)=><label><input type="radio" name="activity-mode" value={i} checked={i===0}/><span>{name}</span></label>)}</fieldset>
+      <div><div class="section-label">04 / GROW</div><h2 id="activity-title">GitHub Activity</h2><p class="activity-sub">{data.year} · EvanHan-dev · 커밋 기여</p></div>
+      {result && <fieldset class="activity-controls" hidden><legend class="activity-sr">활동 표시 방식</legend>{['일별','주간','누적'].map((name,i)=><label><input type="radio" name="activity-mode" value={i} checked={i===0}/><span>{name}</span></label>)}</fieldset>}
     </div>
-    <div class="activity-scroll" tabindex="0" role="region" aria-label="연간 활동 기록">
+    {result ? <><div class="activity-scroll" tabindex="0" role="region" aria-label="연간 활동 기록">
       <div class="activity-inner" style={`--weeks:${data.weeks.length}`}>
         <div class="activity-months">{data.months.map(m=><span style={`grid-column:${m.week+1}`}>{m.month}월</span>)}</div>
         <div id="activity-daily" class="activity-days" aria-label="일별 활동">
@@ -25,8 +32,8 @@ const line=last.map(w=>((w.index+.5)*16)+','+(104-w.cumulative/Math.max(1,data.t
         <div id="activity-cumulative" hidden><svg viewBox={`0 0 ${data.weeks.length*16} 112`} role="img" aria-label={`누적 커밋 ${data.total}건`}><path d={`M0 104H${data.weeks.length*16}`} stroke="var(--line)" fill="none"/><polyline points={'0,104 '+line} fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>{last.map(w=><circle cx={(w.index+.5)*16} cy={104-w.cumulative/Math.max(1,data.total)*86} r="2" fill="var(--accent)"><title>{w.days[0].date} 주간까지 · 누적 {w.cumulative}건</title></circle>)}</svg></div>
       </div>
     </div>
-    <div class="activity-foot"><span id="activity-detail" aria-live="polite">{data.activeDays}일 활동 · {data.total}개 커밋</span><span class="activity-legend">적음 {Array.from({length:5},(_,i)=><i class={'level-'+i} aria-hidden="true"/>)} 많음</span></div>
-    <p class="activity-note"><a href="https://github.com/EvanHan-dev/EvanHan-dev.github.io/commits/main/">GitHub 커밋 기록 ↗</a> · 배포된 저장소 기준 · 병합 커밋 제외 · KST</p>
+    <div class="activity-foot"><span id="activity-detail" aria-live="polite">{data.activeDays}일 활동 · {data.total}개 커밋</span><span class="activity-legend">적음 {Array.from({length:5},(_,i)=><i class={'level-'+i} aria-hidden="true"/>)} 많음</span></div></> : <p class="activity-sub" role="status">계정 커밋 기록을 불러오지 못했습니다. GitHub 프로필에서 확인할 수 있습니다.</p>}
+    <p class="activity-note"><a href="https://github.com/EvanHan-dev">GitHub 프로필 ↗</a> · {result?.scope==='accessible'?'조회 권한이 있는 저장소의 커밋 기여':'공개 저장소 커밋 기여'} · PR·Issue 제외 · GitHub 집계 날짜{result?.restricted?' · 일부 비공개 기여 제외':''}</p>
   </div>
 </section>
 <style>
@@ -36,7 +43,7 @@ const line=last.map(w=>((w.index+.5)*16)+','+(104-w.cumulative/Math.max(1,data.t
 </style>
 <script>
 const root=document.getElementById('activity');
-if(root){
+if(root && root.dataset.status==='available'){
   const controls=root.querySelector<HTMLFieldSetElement>('.activity-controls')!;
   const detail=root.querySelector<HTMLElement>('#activity-detail')!;
   const original=detail.textContent;

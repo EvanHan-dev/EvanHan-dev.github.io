@@ -46,5 +46,5 @@ Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides.
 ## Homepage index and activity
 
 - The homepage is a concise index. Retain the signature hero, About link, section titles, short subtitles and navigation; keep detailed prose inside destination pages.
-- Annual activity counts unique public documentation, journal and project article files changed per KST date in non-merge Git commits reachable from the build revision. Multiple changes to the same file on the same day count once. This includes source-file maintenance and is not time spent, token use, or actual project execution.
+- Annual GitHub activity counts unique non-merge commits reachable from the deployed site repository revision, grouped by Git author date in KST. All repository paths and contributors count, including content, code, tests and design. This is repository commit activity, not account-wide GitHub contributions, page visits, token use, or time spent.
 - The activity graph is built from real repository history; never fabricate daily activity or backdate it to match project completion dates. The year follows the KST build date, and the chart is refreshed on site rebuilds.

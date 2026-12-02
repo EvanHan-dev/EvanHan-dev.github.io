@@ -93,3 +93,5 @@ a.portal-card:hover .portal-more span{transform:translate(2px,-2px)}
 .case-preview svg{display:block;width:100%;height:auto;color:var(--accent)}
 .case-preview small{display:block;margin-top:12px;color:var(--muted);font-size:12px}
 @media(max-width:760px){.featured-project{grid-template-columns:1fr;gap:20px;padding:22px}}
+
+.footer-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.footer-links a[aria-current=page]{font-weight:700}

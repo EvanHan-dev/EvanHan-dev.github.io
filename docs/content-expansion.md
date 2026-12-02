@@ -25,3 +25,13 @@ The existing EVAN Developers portal and Quiet Reverie design remain the foundati
 ## First content batch
 
 Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides. Subsequent batches add depth and related articles, exercises, and usage examples in the existing navigation.
+
+## Editorial voice — applied learning notes
+
+- Korean polite written style (합니다/겠습니다/생각합니다). No casual speech inside published content.
+- Begin with why I want to understand a concept and what problem it can solve; explain learning outcomes before syntax.
+- Use a reflective developer perspective: practical questions, choices, reasoning, trade-offs, examples, and verification. Do not invent personal anecdotes or imply unverified code was deployed.
+- Connect examples to general software development and equipment automation when appropriate, without restricting all content to automation.
+- Separate independently authored examples from confirmed project experience; keep internal work material private.
+- End with where the concept can be applied, a concrete experiment, and related learning.
+- This is a writing guideline inferred from the user's requested tone, not a claim of model retraining.

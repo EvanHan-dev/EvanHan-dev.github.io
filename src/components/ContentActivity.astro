@@ -2,7 +2,7 @@
 import {execFileSync} from 'node:child_process';
 import {koreaDay,parseActivity,calendarActivity,activityLevel} from '../lib/content-activity.mjs';
 const today=koreaDay(new Date());
-const log=execFileSync('git',['log','--no-merges','--format=DATE:%aI','--name-only','--','src/content/docs','src/pages/blog','src/pages/portal/projects'],{encoding:'utf8',maxBuffer:16*1024*1024});
+const log=execFileSync('git',['log','HEAD','--no-merges','--format=%H%x09%aI'],{encoding:'utf8',maxBuffer:16*1024*1024});
 const data=calendarActivity(parseActivity(log),today);
 const cells=data.weeks.flatMap(w=>w.days);
 const max=Math.max(1,...data.weeks.map(w=>w.count));
@@ -12,21 +12,21 @@ const line=last.map(w=>((w.index+.5)*16)+','+(104-w.cumulative/Math.max(1,data.t
 <section class="portal-section activity-section" id="activity" aria-labelledby="activity-title">
   <div class="portal-wrap">
     <div class="activity-heading">
-      <div><div class="section-label">04 / GROW</div><h2 id="activity-title">Activity</h2><p class="activity-sub">{data.year} · 콘텐츠 작성 및 변경 기록</p></div>
+      <div><div class="section-label">04 / GROW</div><h2 id="activity-title">GitHub Activity</h2><p class="activity-sub">{data.year} · GitHub 커밋 기록</p></div>
       <fieldset class="activity-controls" hidden><legend class="activity-sr">활동 표시 방식</legend>{['일별','주간','누적'].map((name,i)=><label><input type="radio" name="activity-mode" value={i} checked={i===0}/><span>{name}</span></label>)}</fieldset>
     </div>
     <div class="activity-scroll" tabindex="0" role="region" aria-label="연간 활동 기록">
       <div class="activity-inner" style={`--weeks:${data.weeks.length}`}>
         <div class="activity-months">{data.months.map(m=><span style={`grid-column:${m.week+1}`}>{m.month}월</span>)}</div>
         <div id="activity-daily" class="activity-days" aria-label="일별 활동">
-          {cells.map(d=><span class:list={['activity-cell',d.future?'future':'level-'+activityLevel(d.count)]} style={`grid-column:${d.week+1};grid-row:${d.row+1}`} title={d.future?d.date+' · 예정':d.date+' · '+d.count+'개 문서'} aria-label={d.future?d.date+' 예정':d.date+' '+d.count+'개 문서'} role="img" tabindex={d.count>0?'0':undefined} data-detail={d.future?d.date+' · 예정':d.date+' · '+d.count+'개 문서'}/>)}
+          {cells.map(d=><span class:list={['activity-cell',d.future?'future':'level-'+activityLevel(d.count)]} style={`grid-column:${d.week+1};grid-row:${d.row+1}`} title={d.future?d.date+' · 예정':d.date+' · '+d.count+'개 커밋'} aria-label={d.future?d.date+' 예정':d.date+' '+d.count+'개 커밋'} role="img" tabindex={d.count>0?'0':undefined} data-detail={d.future?d.date+' · 예정':d.date+' · '+d.count+'개 커밋'}/>)}
         </div>
-        <div id="activity-weekly" hidden><svg viewBox={`0 0 ${data.weeks.length*16} 112`} role="img" aria-label="주간 문서 변경 수 막대 그래프">{data.weeks.filter(w=>!w.future).map(w=><rect x={w.index*16+2} y={104-w.count/max*88} width="12" height={Math.max(1,w.count/max*88)} rx="2" class="activity-bar"><title>{w.days[0].date} 주간 · {w.count}건</title></rect>)}</svg></div>
-        <div id="activity-cumulative" hidden><svg viewBox={`0 0 ${data.weeks.length*16} 112`} role="img" aria-label={`누적 문서 변경 ${data.total}건`}><path d={`M0 104H${data.weeks.length*16}`} stroke="var(--line)" fill="none"/><polyline points={'0,104 '+line} fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>{last.map(w=><circle cx={(w.index+.5)*16} cy={104-w.cumulative/Math.max(1,data.total)*86} r="2" fill="var(--accent)"><title>{w.days[0].date} 주간까지 · 누적 {w.cumulative}건</title></circle>)}</svg></div>
+        <div id="activity-weekly" hidden><svg viewBox={`0 0 ${data.weeks.length*16} 112`} role="img" aria-label="주간 커밋 수 막대 그래프">{data.weeks.filter(w=>!w.future).map(w=><rect x={w.index*16+2} y={104-w.count/max*88} width="12" height={Math.max(1,w.count/max*88)} rx="2" class="activity-bar"><title>{w.days[0].date} 주간 · {w.count}건</title></rect>)}</svg></div>
+        <div id="activity-cumulative" hidden><svg viewBox={`0 0 ${data.weeks.length*16} 112`} role="img" aria-label={`누적 커밋 ${data.total}건`}><path d={`M0 104H${data.weeks.length*16}`} stroke="var(--line)" fill="none"/><polyline points={'0,104 '+line} fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>{last.map(w=><circle cx={(w.index+.5)*16} cy={104-w.cumulative/Math.max(1,data.total)*86} r="2" fill="var(--accent)"><title>{w.days[0].date} 주간까지 · 누적 {w.cumulative}건</title></circle>)}</svg></div>
       </div>
     </div>
-    <div class="activity-foot"><span id="activity-detail" aria-live="polite">{data.activeDays}일 활동 · {data.total}건의 문서 변경</span><span class="activity-legend">적음 {Array.from({length:5},(_,i)=><i class={'level-'+i} aria-hidden="true"/>)} 많음</span></div>
-    <p class="activity-note">공개 기술 문서·블로그·프로젝트의 Git 기록 기준 · 같은 날 같은 문서는 1건 · KST</p>
+    <div class="activity-foot"><span id="activity-detail" aria-live="polite">{data.activeDays}일 활동 · {data.total}개 커밋</span><span class="activity-legend">적음 {Array.from({length:5},(_,i)=><i class={'level-'+i} aria-hidden="true"/>)} 많음</span></div>
+    <p class="activity-note"><a href="https://github.com/EvanHan-dev/EvanHan-dev.github.io/commits/main/">GitHub 커밋 기록 ↗</a> · 배포된 저장소 기준 · 병합 커밋 제외 · KST</p>
   </div>
 </section>
 <style>

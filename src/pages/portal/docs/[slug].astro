@@ -1,5 +1,6 @@
 ---
 import Portal from '../../../layouts/Portal.astro';
+import ContentDates from '../../../components/ContentDates.astro';
 import {coreGuides,csharpGuides,designGuides,networkGuides,databaseGuides} from '../../../data/knowledge';
 import '../../../styles/docs.css';
 export async function getStaticPaths(){
@@ -29,7 +30,7 @@ const groups=[{label:'FOUNDATIONS',guides:coreGuides},{label:'C# FUNDAMENTALS',g
       </details>
     </aside>
     <article class="doc-body">
-      <header class="doc-heading"><div class="portal-kicker">DOCUMENTATION / PRACTICAL GUIDE</div><h1>{frontmatter.title}</h1><p class="doc-description">{frontmatter.description}</p></header>
+      <header class="doc-heading"><div class="portal-kicker">DOCUMENTATION / PRACTICAL GUIDE</div><h1>{frontmatter.title}</h1><p class="doc-description">{frontmatter.description}</p><ContentDates sourcePath={'src/content/docs/'+Astro.params.slug+'.md'}/></header>
       <p class="doc-notice">독립 학습용 예제 · 코드 및 실제 시스템 적용 전 환경별 검증 필요</p>
       <div class="doc-content"><Content/></div>
     </article>

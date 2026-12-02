@@ -112,3 +112,12 @@ async void는 이벤트 핸들러 등 반환 형식이 정해진 경우로 제�
 - [WPF & MVVM: UI 스레드와 서비스 분리](/portal/docs/wpf/)
 - [Network & Protocols: TCP 스트림과 메시지 처리](/portal/docs/network/)
 - [System Architecture: 인터페이스와 책임 분리](/portal/docs/architecture/)
+
+## C# 핵심 개념 학습 순서
+
+- [객체지향 — 책임을 나누는 이유](/portal/docs/csharp-oop/) — 클래스의 책임, 캡슐화, 변경 범위와 객체 조합
+- [Interface — 구현을 교체할 수 있는 구조](/portal/docs/csharp-interface/) — 장비·API 교체, 생성자 주입, 가상 구현 테스트
+- [Generics — 타입에 맞는 공통 구조](/portal/docs/csharp-generics/) — 타입 안전성, 결과 모델 및 타입 제약
+- [Delegate — 동작을 전달하는 방법](/portal/docs/csharp-delegate/) — Action, Func, Predicate와 로그 필터링
+- [Event — 상태 변화 전달](/portal/docs/csharp-event/) — 이벤트 구독, 수명 관리 및 UI 스레드
+- [컬렉션과 LINQ — 데이터 조회](/portal/docs/csharp-linq/) — List, Dictionary, LINQ, 지연 실행 및 스냅샷

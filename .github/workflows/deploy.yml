@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 16 * * *'
 permissions:
   contents: read
 concurrency:
@@ -24,6 +26,9 @@ jobs:
       - run: npm ci
       - run: node --test tests/*.test.mjs
       - run: npm run build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_ACTIVITY_READ_TOKEN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.GH_ACTIVITY_READ_TOKEN || '' }}
       - run: node scripts/verify-build.mjs
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

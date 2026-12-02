@@ -8,6 +8,15 @@ async function locate(pathname){const local=resolve(root,'.'+decodeURIComponent(
 for(const route of required)await locate(route);
 const pages=(await walk(root)).filter(file=>file.endsWith('.html'));
 const errors=[];
+const datedPages=required.filter(route=>route.startsWith('/portal/docs/') && route!=='/portal/docs/').concat(['/portal/projects/agv-rollout/','/blog/designing-for-connection/','/blog/wpf-mvvm/','/blog/from-signals-to-context/']);
+for(const route of datedPages){
+  const html=await readFile(await locate(route),'utf8');
+  if(!/<time\b[^>]*datetime="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})"/.test(html))errors.push(route+' : missing recorded timestamp');
+}
+for(const route of ['/portal/projects/','/portal/projects/agv-rollout/']){
+  const html=await readFile(await locate(route),'utf8');
+  if(!/<time\b[^>]*datetime="2026-06"[^>]*>2026\.06<\/time>/.test(html))errors.push(route+' : AGV completion month missing');
+}
 for(const file of pages.filter(file=>relative(root,file).startsWith('portal/docs/') && relative(root,file)!=='portal/docs/index.html')){
   const html=await readFile(file,'utf8');
   const tables=[...html.matchAll(/<table(?:\s|>)/g)].length;

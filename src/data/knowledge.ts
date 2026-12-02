@@ -83,7 +83,51 @@ export const designGuides = [
     "href": "/portal/docs/design-state-machine/"
   }
 ];
-export const guides = [...coreGuides,...csharpGuides,...designGuides];
+export const networkGuides = [
+  {
+    "title": "OSI 7 Layer — 통신 장애의 범위를 좁히기",
+    "description": "계층별 역할, IP, 포트 및 응용 메시지",
+    "icon": "OSI",
+    "tag": "Network",
+    "href": "/portal/docs/network-osi/"
+  },
+  {
+    "title": "TCP/IP — 연결이 정상이라는 의미",
+    "description": "연결 수립, 메시지 경계 및 UDP 비교",
+    "icon": "TCP",
+    "tag": "Network",
+    "href": "/portal/docs/network-tcp/"
+  },
+  {
+    "title": "Socket Programming — 송수신 기능 분리",
+    "description": "C# 로컬 Echo 서버와 Client, 프레임 송수신",
+    "icon": "C#",
+    "tag": "Network",
+    "href": "/portal/docs/network-socket/"
+  },
+  {
+    "title": "MQTT — 메시지의 발행과 구독",
+    "description": "Broker, Topic, QoS, 세션 및 중복 처리",
+    "icon": "MQTT",
+    "tag": "Network",
+    "href": "/portal/docs/network-mqtt/"
+  },
+  {
+    "title": "REST API — 요청과 응답의 책임",
+    "description": "HTTP 메서드, 상태 코드, JSON 및 API 서비스",
+    "icon": "API",
+    "tag": "Network",
+    "href": "/portal/docs/network-rest/"
+  },
+  {
+    "title": "통신 장애 대응 — 연결 복구와 업무 복구",
+    "description": "Heartbeat, Timeout, Backoff, 상태 동기화",
+    "icon": "NET",
+    "tag": "Network",
+    "href": "/portal/docs/network-recovery/"
+  }
+];
+export const guides = [...coreGuides,...csharpGuides,...designGuides,...networkGuides];
 export const tools = [
  {title:'HEX Converter',description:'64비트 DEC · HEX · BIN 변환',href:'/portal/tools/#hex',tag:'Data'},
  {title:'Bit & Word Analyzer',description:'16/32비트 Signed · Unsigned 분석',href:'/portal/tools/#word',tag:'PLC'},
@@ -95,7 +139,8 @@ export const learningPaths = [
  {level:'01 / BEGINNER',title:'Software fundamentals',description:'객체의 책임, 타입, 데이터 처리, 이벤트와 비동기 프로그래밍을 단계별로 학습합니다.',steps:[...csharpGuides,coreGuides[0],coreGuides[5]]},
  {level:'02 / INTERMEDIATE',title:'Desktop application development',description:'UI 상태 관리와 계층별 책임 분리',steps:[guides[1],guides[4]]},
  {level:'03 / PRACTICAL',title:'Industrial communication',description:'PLC Handshake, TCP 스트림 및 장애 대응',steps:[guides[2],guides[3],tools[4]]},
- {level:'04 / ENGINEERING',title:'Software design & reliability',description:'변경에 대응하는 구조, 의존성, 동시 실행, 상태 전이와 운영 안정성을 학습합니다.',steps:designGuides}
+ {level:'04 / ENGINEERING',title:'Software design & reliability',description:'변경에 대응하는 구조, 의존성, 동시 실행, 상태 전이와 운영 안정성을 학습합니다.',steps:designGuides},
+ {level:'05 / NETWORK',title:'Network communication & integration',description:'통신 계층부터 소켓 구현, 메시지 연계, API와 장애 복구까지 단계별로 학습합니다.',steps:networkGuides}
 ];
 export const layers = [
  {title:'UI Layer',description:'사용자 입력, 상태 표시 및 바인딩. 장비 통신은 직접 수행하지 않습니다.',href:guides[1].href,tag:'WPF'},

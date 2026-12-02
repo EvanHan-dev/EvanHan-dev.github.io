@@ -106,3 +106,11 @@ Fake 구현으로 정상, 통신 장애, 취소, 지연을 재현합니다. 서�
 - [WPF & MVVM](/portal/docs/wpf/)
 - [Database & SQL](/portal/docs/database/)
 - [Architecture 라이브러리](/portal/architecture/)
+
+## 설계 역량을 확장하기 위한 학습
+
+- [SOLID — 변경의 영향 범위를 줄이는 설계](/portal/docs/design-solid/) — 다섯 가지 원칙, 책임 분리 및 변경 범위
+- [디자인 패턴 — 문제에 맞는 구조](/portal/docs/design-patterns/) — Adapter, Strategy, Factory, Observer, State
+- [Dependency Injection — 객체 생성과 사용 분리](/portal/docs/design-di/) — 생성자 주입, DI 컨테이너와 객체 수명 관리
+- [멀티스레드 — 공유 상태와 실행 흐름](/portal/docs/csharp-concurrency/) — lock, SemaphoreSlim, 스냅샷, UI 스레드
+- [상태 머신 — 작업 흐름을 명확하게](/portal/docs/design-state-machine/) — 상태, 이벤트, 전이 및 검증

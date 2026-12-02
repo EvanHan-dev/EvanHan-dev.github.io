@@ -96,3 +96,12 @@ QoS 0은 최대 한 번, QoS 1은 최소 한 번, QoS 2는 MQTT 프로토콜 수
 - [C# 비동기 프로그래밍](/portal/docs/csharp/)
 - [PLC Integration](/portal/docs/plc/)
 - [AGV 프로젝트: 메시지 연계 및 장애 분석](/portal/projects/agv-rollout/)
+
+## 통신을 단계별로 학습하기
+
+- [OSI 7 Layer — 통신 장애의 범위를 좁히기](/portal/docs/network-osi/) — 계층별 역할, IP, 포트 및 응용 메시지
+- [TCP/IP — 연결이 정상이라는 의미](/portal/docs/network-tcp/) — 연결 수립, 메시지 경계 및 UDP 비교
+- [Socket Programming — 송수신 기능 분리](/portal/docs/network-socket/) — C# 로컬 Echo 서버와 Client, 프레임 송수신
+- [MQTT — 메시지의 발행과 구독](/portal/docs/network-mqtt/) — Broker, Topic, QoS, 세션 및 중복 처리
+- [REST API — 요청과 응답의 책임](/portal/docs/network-rest/) — HTTP 메서드, 상태 코드, JSON 및 API 서비스
+- [통신 장애 대응 — 연결 복구와 업무 복구](/portal/docs/network-recovery/) — Heartbeat, Timeout, Backoff, 상태 동기화

@@ -86,4 +86,30 @@ const icons = [
 .identity-articles .portal-entry h3{font-size:15px;line-height:1.65;margin:0;font-weight:600;display:flex;justify-content:space-between;gap:12px}
 .identity-articles .portal-entry h3 span{color:var(--accent)}
 @media(max-width:520px){.identity-hero{padding-block:34px 40px}.identity-resources,.identity-topics,.identity-articles{padding-block:26px}.identity-resources .portal-card{padding:16px}}
+
+@media(max-width:850px){
+  .identity-hero .hero-grid{gap:24px}
+  .identity-hero .identity-art{width:100%;max-width:620px}
+  .identity-hero .portal-actions{gap:8px}
+  .identity-about{min-height:44px}
+}
+@media(max-width:520px){
+  .identity-hero h1{font-size:clamp(39px,10vw,54px);margin:18px 0}
+  .identity-hero .portal-actions>a{flex:1 1 130px;padding:10px 12px;font-size:13px}
+  .identity-art-top,.identity-art-bottom{gap:6px;padding-inline:6px;font-size:9px}
+  .identity-resources .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .identity-resources .portal-card{padding:12px}
+  .identity-resources .portal-card h3{font-size:14px;line-height:1.45;letter-spacing:-.01em}
+  .identity-resources .portal-symbol{min-width:34px;height:34px}
+  .identity-resources .home-subtitle{font-size:12px;line-height:1.6;display:block}
+  .identity-topics .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .identity-topics .portal-card{gap:8px;padding:10px;min-height:66px}
+  .identity-topics .portal-card h3{font-size:13px;letter-spacing:0}
+  .identity-topics .portal-symbol{min-width:32px;height:32px;padding:0 5px;font-size:11px}
+  .identity-articles .portal-entry{min-height:44px}
+}
+@media(max-width:360px){
+  .identity-topics .portal-grid{grid-template-columns:1fr}
+  .identity-resources .home-subtitle{font-size:11px}
+}
 </style>

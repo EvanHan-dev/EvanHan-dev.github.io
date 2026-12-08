@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 let browser;
-const routes=['/','/about/','/portal/docs/','/portal/docs/database-join/','/portal/docs/network-socket/','/portal/learn/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/tools/','/portal/search/','/portal/blog/','/blog/wpf-mvvm/'];
+const routes=['/','/about/','/portal/docs/','/portal/docs/database-join/','/portal/docs/network-socket/','/portal/docs/wpf-binding/','/portal/learn/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/tools/','/portal/search/','/portal/blog/','/blog/wpf-mvvm/'];
 async function noOverflow(page,route,width){
   const info=await page.evaluate(()=>({actual:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,wide:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+2&&r.width>0&&!e.closest('pre,.markdown-table-scroll,.table-scroll,.join-scroll,.activity-scroll')}).slice(0,5).map(e=>e.tagName+'.'+String(e.className))}));
   assert.ok(info.actual<=info.viewport+1,route+' '+width+'px overflow: '+JSON.stringify(info));
@@ -75,6 +75,18 @@ try{
     await page.locator('input[name="join-type"][value="FULL OUTER"]').check();
     assert.equal(await page.locator('#join-count').textContent(),'4 rows');
     await page.locator('#join-duplicate').check();assert.equal(await page.locator('#join-count').textContent(),'5 rows');
+    await page.locator('#binding-source').fill('Running');
+    assert.equal(await page.locator('#binding-target').inputValue(),'Running');
+    await page.locator('#binding-target').fill('Edited');
+    assert.equal(await page.locator('#binding-source').inputValue(),'Running');
+    await page.locator('input[name="binding-mode"][value="TwoWay"]').check();
+    await page.locator('#binding-target').fill('Idle');
+    assert.equal(await page.locator('#binding-source').inputValue(),'Idle');
+    await page.locator('#binding-notify').uncheck();
+    await page.locator('#binding-source').fill('Alarm');
+    assert.equal(await page.locator('#binding-target').inputValue(),'Idle');
+    await page.locator('#binding-reset').click();
+    assert.equal(await page.locator('#binding-source').inputValue(),'Ready');
     await noOverflow(page,'tools after interaction',width);
     await open(page,'/portal/projects/agv-rollout/');
     await page.locator('#mission-occupied').check();

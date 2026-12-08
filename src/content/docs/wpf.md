@@ -114,3 +114,17 @@ UI 요소는 생성된 Dispatcher 스레드에 소속됩니다. 작업 스레드
 
 - [C# 비동기 프로그래밍](/portal/docs/csharp/)
 - [System Architecture: 계층 분리](/portal/docs/architecture/)
+
+## WPF Engineering 학습 순서
+
+- [XAML — 화면 구조와 동작 분리](/portal/docs/wpf-xaml/) — 레이아웃과 화면 구성
+- [Data Binding — 값의 전달](/portal/docs/wpf-binding/) — DataContext, BindingMode, 변경 알림
+- [MVVM — 화면과 업무 책임](/portal/docs/wpf-mvvm/) — ViewModel, Service, 의존성 주입
+- [Command — 실행 조건 관리](/portal/docs/wpf-command/) — ICommand, 비동기 명령과 취소
+- [ObservableCollection — 화면 목록 갱신](/portal/docs/wpf-collections/) — 변경 알림, 스냅샷 및 대량 갱신
+- [Messenger — 화면 사이의 메시지](/portal/docs/wpf-messenger/) — WeakReferenceMessenger와 구독 수명
+- [Dispatcher — UI 스레드 경계](/portal/docs/wpf-dispatcher/) — 작업 스레드, 순서 및 갱신 빈도
+- [Resource & Style — 공통 UI 디자인](/portal/docs/wpf-resources/) — 리소스 사전과 테마
+- [Custom Control — UI 재사용](/portal/docs/wpf-controls/) — UserControl, 의존성 속성 및 템플릿
+
+[Binding Explorer](/portal/tools/#binding)에서 바인딩 방향과 변경 알림의 차이를 실습할 수 있습니다.

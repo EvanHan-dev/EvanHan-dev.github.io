@@ -1,0 +1,81 @@
+---
+import {initialBinding} from '../lib/binding-demo.mjs';
+const initial=initialBinding();
+---
+<section class="portal-card binding-lab" id="binding" aria-labelledby="binding-title">
+  <div class="portal-kicker">07 / UI ENGINEERING</div>
+  <h2 id="binding-title">Binding Explorer</h2>
+  <p>원본과 화면 값을 각각 변경하고, 바인딩 방향과 변경 알림의 역할을 확인해 보겠습니다.</p>
+  <fieldset id="binding-controls" disabled>
+    <legend>Binding Mode</legend>
+    <div class="binding-modes">
+      {['OneWay','TwoWay','OneTime'].map((mode,i)=><label><input type="radio" name="binding-mode" value={mode} checked={i===0}/>{mode}</label>)}
+    </div>
+    <label class="binding-notify"><input id="binding-notify" type="checkbox" checked/> 원본 PropertyChanged 알림 사용</label>
+    <div class="binding-flow">
+      <div class="binding-node">
+        <span class="portal-kicker">SOURCE / VIEWMODEL</span>
+        <label for="binding-source">원본 값</label>
+        <input id="binding-source" maxlength="60" value={initial.source}/>
+      </div>
+      <div class="binding-arrow" aria-hidden="true"><span id="binding-arrow">→</span><small>Binding</small></div>
+      <div class="binding-node">
+        <span class="portal-kicker">TARGET / VIEW</span>
+        <label for="binding-target">화면 입력 값</label>
+        <input id="binding-target" maxlength="60" value={initial.target}/>
+      </div>
+    </div>
+    <div class="binding-feedback" id="binding-feedback" aria-live="polite">OneWay: 원본 변경을 화면으로 전달합니다.</div>
+    <button class="portal-button" type="button" id="binding-reset">Reset</button>
+  </fieldset>
+  <small>가상 상태를 사용하는 브라우저 학습 모형입니다. TwoWay 입력은 즉시 원본에 반영되는 것으로 가정하며, OneTime은 새 모드 선택 시 다시 연결됩니다. 실제 WPF의 의존성 속성 우선순위, 변환, 검증, 스레드 및 UpdateSourceTrigger는 별도 검증이 필요합니다.</small>
+  <p class="binding-related"><a href="/portal/docs/wpf-binding/">Data Binding 학습 문서 →</a></p>
+</section>
+<style>
+.binding-lab{grid-column:1/-1;min-width:0;scroll-margin-top:24px;font-size:15px}
+.binding-lab h2{font-size:24px}
+.binding-lab fieldset{border:0;margin:18px 0;padding:0;min-width:0}
+.binding-lab legend{font-size:14px;font-weight:650;margin-bottom:8px}
+.binding-modes{display:flex;flex-wrap:wrap;gap:8px}
+.binding-modes label,.binding-notify{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
+.binding-modes label{border:1px solid var(--line);padding:7px 12px;border-radius:7px;cursor:pointer}
+.binding-modes label:has(input:checked){background:var(--soft);border-color:var(--accent)}
+.binding-modes input,.binding-notify input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
+.binding-notify{margin-block:8px}
+.binding-flow{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr);gap:12px;align-items:center}
+.binding-node{min-width:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.binding-node label{display:block;font-size:14px;font-weight:650;margin:10px 0 6px}
+.binding-node input{width:100%;min-width:0;font:400 16px var(--sans);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+.binding-arrow{text-align:center;color:var(--accent)}
+.binding-arrow span{display:block;font-size:28px;line-height:1.2}
+.binding-arrow small{font-size:11px}
+.binding-feedback{margin:16px 0;padding:12px;background:var(--soft);color:var(--fg);border-radius:6px;min-height:52px;font-size:14px}
+.binding-lab small{color:var(--muted);line-height:1.7}
+.binding-related{margin:12px 0 0;font-size:14px}
+@media(max-width:650px){.binding-lab{padding:16px}.binding-flow{grid-template-columns:1fr;gap:8px}.binding-arrow span{transform:rotate(90deg)}.binding-modes label{flex:1 1 auto;justify-content:center;padding:7px 8px;font-size:13px}.binding-node{padding:12px}}
+</style>
+<script>
+import {initialBinding,bindingChange} from '../lib/binding-demo.mjs';
+const root=document.getElementById('binding')!;
+const controls=root.querySelector<HTMLFieldSetElement>('#binding-controls')!;
+const source=root.querySelector<HTMLInputElement>('#binding-source')!;
+const target=root.querySelector<HTMLInputElement>('#binding-target')!;
+const notify=root.querySelector<HTMLInputElement>('#binding-notify')!;
+const feedback=root.querySelector<HTMLElement>('#binding-feedback')!;
+let state=initialBinding();
+const messages:Record<string,string>={OneWay:'OneWay: 원본에서 화면으로 전달하며 화면 입력은 원본을 변경하지 않습니다.',TwoWay:'TwoWay: 양쪽 값이 연결됩니다. 화면 입력은 원본을 즉시 변경합니다.',OneTime:'OneTime: 초기 연결 이후 원본 변경을 추적하지 않습니다.'};
+function update(action:string,value?:string|boolean){
+  state=bindingChange(state,action,value);
+  if(source.value!==state.source)source.value=state.source;
+  if(target.value!==state.target)target.value=state.target;
+  notify.checked=state.notify;
+  root.querySelector('#binding-arrow')!.textContent=state.mode==='TwoWay'?'⇄':state.mode==='OneTime'?'⇢':'→';
+  feedback.textContent=messages[state.mode]+(state.notify?'':' 원본 변경 알림이 꺼져 있습니다.');
+}
+source.addEventListener('input',()=>update('source',source.value));
+target.addEventListener('input',()=>update('target',target.value));
+notify.addEventListener('change',()=>update('notify',notify.checked));
+root.querySelectorAll<HTMLInputElement>('input[name="binding-mode"]').forEach(input=>input.addEventListener('change',()=>update('mode',input.value)));
+root.querySelector('#binding-reset')!.addEventListener('click',()=>update('reset'));
+controls.disabled=false;
+</script>

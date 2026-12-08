@@ -49,3 +49,11 @@ Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides.
 - Annual GitHub activity uses EvanHan-dev account commit contributions across repositories, queried with GitHub GraphQL at build time. Only commit counts, grouped by GitHub contribution date, are published; not PRs, issues, reviews or other authors' commits. GitHub contribution eligibility applies.
 - Default: built-in Actions token, public repositories only. Optional owner-approved GH_ACTIVITY_READ_TOKEN Actions secret on main builds permits aggregate counts for private repositories visible to that credential. Use only authorized read access; never paste a credential into chat or commit it. No repository names, commit messages, or tokens are emitted. Private activity outside access is not represented.
 - Monthly windows and total checks prevent silently truncating a response. API errors display unavailable rather than zero or repository-only fallback. The calendar follows the KST build year; daily GitHub dates are preserved. Daily scheduled builds refresh activity from other repositories; ordinary deployments refresh it as well.
+
+## Responsive Experience v1.0
+
+- One URL and content source for desktop, tablet and mobile. Do not duplicate articles or rely on device detection. The shared header collapses at 960px; the documentation reading layout has its own width thresholds.
+- Mobile home keeps the signature hero, a compact resource grid, links to About and technical content, and horizontally scrollable account activity.
+- Preserve readable text and local scroll regions for wide tables, code and diagrams. Make primary controls at least 44px high on small screens; use 16px input text. Avoid hover-only actions and respect reduced motion.
+- Navigation must remain available without JavaScript. Menu Escape handling, viewport changes and theme persistence use the shared layout.
+- Browser regression checks use Chromium at 320, 390, 768, 1024 and 1440 CSS pixels with system font fallbacks and representative routes. This does not replace real-device Safari/Chrome review. Run `node scripts/verify-responsive.mjs` after building with Playwright Chromium installed.

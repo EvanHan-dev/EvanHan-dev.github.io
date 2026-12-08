@@ -18,7 +18,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
 
 public sealed class DeviceSelectedMessage(string id)
-    : ValueChangedMessage<string>(id);
+    : ValueChangedMessage<string>(id)
+{
+}
 
 public sealed class SelectionPublisher(IMessenger messenger)
 {

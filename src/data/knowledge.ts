@@ -185,18 +185,84 @@ export const databaseGuides = [
     "href": "/portal/docs/database-concurrency/"
   }
 ];
-export const guides = [...coreGuides,...csharpGuides,...designGuides,...networkGuides,...databaseGuides];
+export const wpfGuides = [
+  {
+    "title": "XAML — 화면 구조와 동작 분리",
+    "description": "레이아웃과 화면 구성",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-xaml/"
+  },
+  {
+    "title": "Data Binding — 값의 전달",
+    "description": "DataContext, BindingMode, 변경 알림",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-binding/"
+  },
+  {
+    "title": "MVVM — 화면과 업무 책임",
+    "description": "ViewModel, Service, 의존성 주입",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-mvvm/"
+  },
+  {
+    "title": "Command — 실행 조건 관리",
+    "description": "ICommand, 비동기 명령과 취소",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-command/"
+  },
+  {
+    "title": "ObservableCollection — 화면 목록 갱신",
+    "description": "변경 알림, 스냅샷 및 대량 갱신",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-collections/"
+  },
+  {
+    "title": "Messenger — 화면 사이의 메시지",
+    "description": "WeakReferenceMessenger와 구독 수명",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-messenger/"
+  },
+  {
+    "title": "Dispatcher — UI 스레드 경계",
+    "description": "작업 스레드, 순서 및 갱신 빈도",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-dispatcher/"
+  },
+  {
+    "title": "Resource & Style — 공통 UI 디자인",
+    "description": "리소스 사전과 테마",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-resources/"
+  },
+  {
+    "title": "Custom Control — UI 재사용",
+    "description": "UserControl, 의존성 속성 및 템플릿",
+    "icon": "WPF",
+    "tag": "WPF",
+    "href": "/portal/docs/wpf-controls/"
+  }
+];
+export const guides = [...coreGuides,...csharpGuides,...designGuides,...networkGuides,...databaseGuides,...wpfGuides];
 export const tools = [
  {title:'HEX Converter',description:'64비트 DEC · HEX · BIN 변환',href:'/portal/tools/#hex',tag:'Data'},
  {title:'Bit & Word Analyzer',description:'16/32비트 Signed · Unsigned 분석',href:'/portal/tools/#word',tag:'PLC'},
  {title:'BBL Formatter',description:'Bank 2자리, Bay 3자리, Level 2자리',href:'/portal/tools/#bbl',tag:'PLC'},
  {title:'ASCII Converter',description:'ASCII와 HEX 바이트 변환',href:'/portal/tools/#ascii',tag:'Network'},
  {title:'PLC Handshake Simulator',description:'신호 상태 전이와 타임아웃 학습',href:'/portal/tools/#pio',tag:'PLC'},
- {title:'SQL JOIN Explorer',description:'가상 데이터로 조인 유형, NULL, 중복 결과를 확인하는 실습',href:'/portal/tools/#join',tag:'SQL'}
+ {title:'SQL JOIN Explorer',description:'가상 데이터로 조인 유형, NULL, 중복 결과를 확인하는 실습',href:'/portal/tools/#join',tag:'SQL'},
+ {title:'Binding Explorer',description:'원본과 화면의 값, 바인딩 방향 및 변경 알림 실습',href:'/portal/tools/#binding',tag:'WPF'}
 ];
 export const learningPaths = [
  {level:'01 / BEGINNER',title:'Software fundamentals',description:'객체의 책임, 타입, 데이터 처리, 이벤트와 비동기 프로그래밍을 단계별로 학습합니다.',steps:[...csharpGuides,coreGuides[0],coreGuides[5]]},
- {level:'02 / INTERMEDIATE',title:'Desktop application development',description:'UI 상태 관리와 계층별 책임 분리',steps:[guides[1],guides[4]]},
+ {level:'02 / INTERMEDIATE',title:'Desktop application development',description:'XAML, 바인딩, MVVM, 명령, 컬렉션, 메시징, UI 스레드와 재사용 가능한 UI를 학습합니다.',steps:[coreGuides[1],...wpfGuides,tools[6]]},
  {level:'03 / PRACTICAL',title:'Industrial communication',description:'PLC Handshake, TCP 스트림 및 장애 대응',steps:[guides[2],guides[3],tools[4]]},
  {level:'04 / ENGINEERING',title:'Software design & reliability',description:'변경에 대응하는 구조, 의존성, 동시 실행, 상태 전이와 운영 안정성을 학습합니다.',steps:designGuides},
  {level:'05 / NETWORK',title:'Network communication & integration',description:'통신 계층부터 소켓 구현, 메시지 연계, API와 장애 복구까지 단계별로 학습합니다.',steps:networkGuides},

@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,11 +33,13 @@ jobs:
       - name: Install browser verification tools
         if: github.event_name != 'schedule'
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/responsive-qa" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/responsive-qa/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Verify responsive experience
         if: github.event_name != 'schedule'
         run: node scripts/verify-responsive.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/responsive-qa/node_modules/playwright/index.mjs
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:

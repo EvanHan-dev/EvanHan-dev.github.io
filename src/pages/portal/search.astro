@@ -19,6 +19,8 @@ const types=[...new Set(searchEntries.map(x=>x.type))];
 </div></Portal>
 <style>
 .search-fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;padding:20px 0}.search-fields label{display:grid;gap:6px;font-size:14px;font-weight:650}.search-fields input,.search-fields select{width:100%;min-width:0;padding:12px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit}#search-results [hidden]{display:none}@media(max-width:650px){.search-fields{grid-template-columns:1fr}}
+
+@media(max-width:650px){.search-fields{gap:10px;padding-block:12px}.search-fields input,.search-fields select{font-size:16px;min-height:44px}.search-fields label{min-width:0}}
 </style>
 <script>
 import {matchesSearch} from '../../lib/search.mjs';

@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,join,extname,sep} from 'node:path';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+
+const root=resolve('dist');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+  try{
+    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    let path=resolve(root,'.'+pathname);
+    if(path!==root&&!path.startsWith(root+sep))throw Error('Outside build');
+    if((await stat(path)).isDirectory())path=join(path,'index.html');
+    res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'});
+    res.end(await readFile(path));
+  }catch{res.writeHead(404);res.end('Not found');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+server.address().port;
+let browser;
+const routes=['/','/about/','/portal/docs/','/portal/docs/database-join/','/portal/docs/network-socket/','/portal/learn/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/tools/','/portal/search/','/portal/blog/','/blog/wpf-mvvm/'];
+async function noOverflow(page,route,width){
+  const info=await page.evaluate(()=>({actual:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,wide:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+2&&r.width>0&&!e.closest('pre,.markdown-table-scroll,.table-scroll,.join-scroll,.activity-scroll')}).slice(0,5).map(e=>e.tagName+'.'+String(e.className))}));
+  assert.ok(info.actual<=info.viewport+1,route+' '+width+'px overflow: '+JSON.stringify(info));
+}
+async function open(page,route){
+  const res=await page.goto(origin+route,{waitUntil:'load'});
+  assert.equal(res.status(),200,route);
+  await page.waitForFunction(()=>document.querySelector('.portal-header')?.dataset.menuEnhanced==='true');
+}
+try{
+  browser=await chromium.launch({headless:true});
+  for(const [width,height] of [[320,700],[390,844],[768,1024],[1024,768],[1440,900]]){
+    const context=await browser.newContext({viewport:{width,height},hasTouch:width<=768,isMobile:width<=768,reducedMotion:'reduce'});
+    // Deterministic offline layout test: system fallback fonts; no third-party network.
+    await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+    const page=await context.newPage();
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    for(const route of routes){
+      await open(page,route);
+      await noOverflow(page,route,width);
+      assert.equal(await page.locator('#portal-nav').isVisible(),width>960,route+' navigation');
+    }
+    await open(page,'/');
+    const toggle=page.locator('#mobile-menu-toggle');
+    if(width<=960){
+      assert.equal(await toggle.isVisible(),true);
+      await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+      assert.equal(await page.locator('#portal-nav').isVisible(),true);
+      await noOverflow(page,'/ menu open',width);
+      await page.keyboard.press('Escape');assert.equal(await page.locator('#portal-nav').isVisible(),false);
+      assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+      await toggle.click();await page.locator('#portal-nav a[href="/portal/docs/"]').click();
+      await page.waitForURL('**/portal/docs/');await page.waitForFunction(()=>document.querySelector('.portal-header')?.dataset.menuEnhanced==='true');
+      assert.equal(await page.locator('#portal-nav').isVisible(),false);
+    }else assert.equal(await toggle.isVisible(),false);
+    await open(page,'/portal/docs/database-join/');
+    assert.equal(await page.locator('#doc-library-menu').evaluate(el=>el.open),width>900);
+    assert.equal(await page.locator('#doc-contents-menu').evaluate(el=>el.open),width>1240);
+    if(width<=900){
+      await page.locator('#doc-library-menu summary').click();
+      assert.equal(await page.locator('#doc-library-menu').evaluate(el=>el.open),true);
+      await noOverflow(page,'docs library open',width);
+    }
+    const table=page.locator('.markdown-table-scroll').first();
+    assert.equal(await table.count(),1);
+    if(width<=390)assert.ok(await table.evaluate(el=>el.scrollWidth>el.clientWidth),'mobile table must scroll locally');
+    await open(page,'/portal/tools/');
+    await page.locator('#hex-value').fill('16');
+    assert.match(await page.locator('#hex-result').textContent(),/0x10/i);
+    await page.locator('#bits button').first().click();
+    assert.equal(await page.locator('#bits button').first().getAttribute('aria-pressed'),'true');
+    await page.locator('#pio-next').click();assert.match(await page.locator('#pio-result').textContent(),/REQUEST/);
+    await page.locator('input[name="join-type"][value="FULL OUTER"]').check();
+    assert.equal(await page.locator('#join-count').textContent(),'4 rows');
+    await page.locator('#join-duplicate').check();assert.equal(await page.locator('#join-count').textContent(),'5 rows');
+    await noOverflow(page,'tools after interaction',width);
+    await open(page,'/portal/projects/agv-rollout/');
+    await page.locator('#mission-occupied').check();
+    assert.notEqual(await page.locator('#mission-state').textContent(),'COMPLETE');
+    const term=page.locator('[data-term-button]').first();
+    await term.click();
+    const tip=page.locator('[role="tooltip"]:visible').first();
+    assert.equal(await tip.isVisible(),true);
+    const bounds=await tip.boundingBox();
+    assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=height+1,'tooltip within viewport');
+    await page.keyboard.press('Escape');
+    assert.equal(await tip.isVisible(),false);
+    await open(page,'/portal/search/');
+    await page.locator('#search-query').fill('SQL JOIN');
+    assert.ok(await page.locator('#search-results [data-entry]:visible').count()>0);
+    await page.locator('#search-query').fill('zzzz_no_match_123456');
+    assert.equal(await page.locator('#search-empty').isVisible(),true);
+    await open(page,'/');
+    await page.locator('#theme-toggle').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await noOverflow(page,'dark home',width);
+    if(await page.locator('#activity').getAttribute('data-status')==='available'){
+      await page.locator('.activity-controls label').nth(1).click();
+      assert.equal(await page.locator('#activity-weekly').isVisible(),true);
+      assert.equal(await page.locator('#activity-daily').isVisible(),false);
+      await page.locator('.activity-controls label').nth(2).click();
+      assert.equal(await page.locator('#activity-cumulative').isVisible(),true);
+      await noOverflow(page,'activity',width);
+    }
+    assert.deepEqual(errors,[],width+'px page errors');
+    console.log('PASS '+width+'x'+height+' | '+routes.length+' routes + interactions');
+    await context.close();
+  }
+  const page=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});
+  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('#portal-nav').isVisible(),true,'no-script navigation fallback');
+  await page.close();
+  console.log('PASS no-script navigation fallback');
+}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

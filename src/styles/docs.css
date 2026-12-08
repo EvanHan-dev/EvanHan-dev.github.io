@@ -198,3 +198,23 @@
   .doc-content th, .doc-content td { padding: 10px 12px; }
   .doc-toc nav { grid-template-columns: 1fr; }
 }
+
+/* Keep the reading column independent of the global portal wrapper. */
+.portal-wrap.doc-grid{width:min(1460px,calc(100% - 64px))}
+.doc-content,.doc-content pre,.doc-content .markdown-table-scroll{min-width:0;max-width:100%}
+@media(max-width:900px){
+  .portal-wrap.doc-grid{width:min(calc(100% - 40px),900px);gap:10px;padding-block:22px 46px}
+  .doc-side,.doc-toc{padding:4px 12px}
+  .doc-menu summary,.doc-menu nav a{min-height:44px;display:list-item;padding:10px 0}
+  .doc-menu nav a{display:block;padding:10px 8px}
+  .doc-menu[open] nav{max-height:45vh;overflow-y:auto;overscroll-behavior:contain}
+  .doc-back{display:inline-flex;align-items:center;min-height:44px;margin:0}
+  .doc-body .doc-heading{margin-bottom:18px;padding-bottom:15px}
+  .doc-body .doc-notice{margin-bottom:22px}
+}
+@media(max-width:520px){
+  .portal-wrap.doc-grid{width:calc(100% - 32px)}
+  .doc-body h1{font-size:25px;line-height:1.4}
+  .doc-body{font-size:15.5px;line-height:1.9}
+  .doc-content .markdown-table-scroll,.doc-content pre{overscroll-behavior-inline:contain}
+}

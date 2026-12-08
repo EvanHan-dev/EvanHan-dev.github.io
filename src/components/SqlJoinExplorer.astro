@@ -20,6 +20,16 @@ import {demoDevices,demoStatuses,joinTypes,joinRows} from '../lib/sql-join.mjs';
 </section>
 <style>
 .join-lab{grid-column:1/-1;scroll-margin-top:24px;min-width:0;font-size:15px;letter-spacing:.01em}.join-lab h2{font-size:24px}.join-lab h3{font-size:17px;margin:12px 0 8px}.join-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.join-scroll{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px}.join-scroll table{width:100%;min-width:230px;border-spacing:0;text-align:left;font-size:14px}.join-scroll th,.join-scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left}.join-scroll th{background:var(--panel);color:var(--accent);font-weight:600}.join-scroll tr:last-child td{border-bottom:0}.join-scroll :global(td.is-null){color:var(--muted);font-style:italic}.join-scroll :global(tr.unmatched){background:var(--panel)}.join-controls{border:0;padding:0;margin:24px 0 14px;min-width:0}.join-controls legend{font-size:14px;font-weight:600;margin-bottom:8px}.join-options{display:flex;flex-wrap:wrap;gap:8px}.join-options label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-size:13px;cursor:pointer}.join-options input,.join-duplicate input{accent-color:var(--accent)}.join-options label:has(input:checked){background:var(--soft);border-color:var(--accent)}.join-duplicate{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}.join-lab pre{background:var(--code-bg);color:var(--code-fg);padding:16px;border-radius:8px;overflow:auto;font:13px/1.8 var(--mono);white-space:pre}.join-result-heading{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}.join-feedback{margin:14px 0 8px;font-size:14px}.join-lab small{display:block;color:var(--muted);font-size:12px}.join-related{margin:12px 0 0;font-size:14px}.join-scroll :global(tbody){animation:join-settle .18s ease-out}@keyframes join-settle{from{opacity:.75}to{opacity:1}}@media(prefers-reduced-motion:reduce){.join-scroll :global(tbody){animation:none}}@media(max-width:650px){.join-sources{grid-template-columns:1fr}.join-result-heading{gap:10px}}
+
+@media(max-width:650px){
+  .join-lab{padding:16px}
+  .join-sources>div{min-width:0}
+  .join-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .join-options label,.join-duplicate{min-height:44px}
+  .join-options input,.join-duplicate input{width:18px;height:18px;flex-shrink:0}
+  .join-scroll{overscroll-behavior-inline:contain}
+  .join-lab pre{max-width:100%;font-size:12.5px}
+}
 </style>
 <script>
 import {demoDevices,demoStatuses,joinRows} from '../lib/sql-join.mjs';

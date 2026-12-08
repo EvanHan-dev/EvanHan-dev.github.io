@@ -39,6 +39,16 @@ const groups=[{label:'FOUNDATIONS',guides:coreGuides},{label:'C# FUNDAMENTALS',g
 <script>
 const library=document.querySelector<HTMLDetailsElement>('#doc-library-menu');
 const contents=document.querySelector<HTMLDetailsElement>('#doc-contents-menu');
-if(library && matchMedia('(max-width:900px)').matches)library.open=false;
-if(contents && matchMedia('(max-width:1240px)').matches)contents.open=false;
+const libraryMedia=matchMedia('(max-width:900px)');
+const contentsMedia=matchMedia('(max-width:1240px)');
+function syncPanel(panel:HTMLDetailsElement|null,media:MediaQueryList){
+  if(!panel)return;
+  const sync=()=>{if(media.matches&&panel.contains(document.activeElement))panel.querySelector('summary')?.focus();panel.open=!media.matches};
+  sync();media.addEventListener('change',sync);
+}
+syncPanel(library,libraryMedia);
+syncPanel(contents,contentsMedia);
+contents?.querySelectorAll<HTMLAnchorElement>('a').forEach(link=>link.addEventListener('click',()=>{
+  if(contentsMedia.matches){contents!.querySelector('summary')?.focus({preventScroll:true});contents!.open=false;}
+}));
 </script>

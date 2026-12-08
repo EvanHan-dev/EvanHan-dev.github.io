@@ -13,6 +13,7 @@ const tooltipId='project-term-'+id;
 .glossary-trigger:hover{text-decoration-style:solid}
 .glossary-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 .glossary-tooltip{position:fixed;z-index:1000;width:320px;max-width:calc(100vw - 24px);padding:15px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);box-shadow:0 12px 32px #493d4a26;font:400 14px/1.65 var(--sans);letter-spacing:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.glossary-tooltip{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
 .glossary-tooltip[hidden]{display:none}
 .glossary-tooltip strong{display:block;font-size:14px;color:var(--accent);margin-bottom:6px}
 .glossary-tooltip>span{display:block}
@@ -31,7 +32,8 @@ function position(){
  if(r.bottom<0||r.top>window.innerHeight){close();return}
  const width=tip.offsetWidth,height=tip.offsetHeight;
  const left=Math.max(12,Math.min(r.left,window.innerWidth-width-12));
- const top=r.bottom+7+height<=window.innerHeight-12?r.bottom+7:Math.max(12,r.top-height-7);
+ const preferred=r.bottom+7+height<=window.innerHeight-12?r.bottom+7:r.top-height-7;
+ const top=Math.max(12,Math.min(preferred,window.innerHeight-height-12));
  tip.style.left=left+'px';tip.style.top=top+'px';
 }
 function show(root:HTMLElement,button:HTMLButtonElement,tip:HTMLElement,pinned=false){

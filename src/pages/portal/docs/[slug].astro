@@ -1,7 +1,7 @@
 ---
 import Portal from '../../../layouts/Portal.astro';
 import ContentDates from '../../../components/ContentDates.astro';
-import {coreGuides,csharpGuides,designGuides,networkGuides,databaseGuides} from '../../../data/knowledge';
+import {coreGuides,csharpGuides,designGuides,networkGuides,databaseGuides,wpfGuides} from '../../../data/knowledge';
 import '../../../styles/docs.css';
 export async function getStaticPaths(){
   const files=import.meta.glob('../../../content/docs/*.md',{eager:true});
@@ -10,7 +10,7 @@ export async function getStaticPaths(){
 const {doc}=Astro.props;
 const {Content,frontmatter,getHeadings}=doc;
 const headings=getHeadings();
-const groups=[{label:'FOUNDATIONS',guides:coreGuides},{label:'C# FUNDAMENTALS',guides:csharpGuides},{label:'SOFTWARE DESIGN',guides:designGuides},{label:'NETWORK & COMMUNICATION',guides:networkGuides},{label:'DATABASE & SQL',guides:databaseGuides}];
+const groups=[{label:'FOUNDATIONS',guides:coreGuides},{label:'C# FUNDAMENTALS',guides:csharpGuides},{label:'SOFTWARE DESIGN',guides:designGuides},{label:'NETWORK & COMMUNICATION',guides:networkGuides},{label:'DATABASE & SQL',guides:databaseGuides},{label:'WPF ENGINEERING',guides:wpfGuides}];
 ---
 <Portal title={frontmatter.title+' | EVAN DEVELOPERS'} description={frontmatter.description}>
   <div class="portal-wrap doc-grid">

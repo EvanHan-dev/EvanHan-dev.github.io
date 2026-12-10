@@ -1,13 +1,17 @@
 import {readFile,readdir,stat} from 'node:fs/promises';
-import {join,resolve,relative} from 'node:path';
+import {join,resolve,relative,sep} from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve('dist');
 const required=['/','/about/','/portal/docs/','/portal/learn/','/portal/tools/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/blog/','/portal/search/',...['csharp','wpf','plc','network','architecture','database','csharp-oop','csharp-interface','csharp-generics','csharp-delegate','csharp-event','csharp-linq','design-solid','design-patterns','design-di','csharp-concurrency','design-state-machine','network-osi','network-tcp','network-socket','network-mqtt','network-rest','network-recovery','database-join','database-normalization','database-index','database-transaction','database-dapper','database-repository','database-logging','database-concurrency'].map(x=>'/portal/docs/'+x+'/')];
 async function walk(dir){const entries=await readdir(dir,{withFileTypes:true});return (await Promise.all(entries.map(e=>e.isDirectory()?walk(join(dir,e.name)):[join(dir,e.name)]))).flat()}
-async function locate(pathname){const local=resolve(root,'.'+decodeURIComponent(pathname));if(local!==root&&!local.startsWith(root+'/'))throw Error('Path outside dist');for(const candidate of [local,join(local,'index.html'),local+'.html']){try{if((await stat(candidate)).isFile())return candidate}catch{}}throw Error('Missing route '+pathname)}
+async function locate(pathname){const local=resolve(root,'.'+decodeURIComponent(pathname));if(local!==root&&!local.startsWith(root+sep))throw Error('Path outside dist');for(const candidate of [local,join(local,'index.html'),local+'.html']){try{if((await stat(candidate)).isFile())return candidate}catch{}}throw Error('Missing route '+pathname)}
 for(const route of required)await locate(route);
 const pages=(await walk(root)).filter(file=>file.endsWith('.html'));
 const errors=[];
+for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/']){
+  const html=await readFile(await locate(route),'utf8');
+  if(!/<time\b[^>]*datetime="\d{4}-\d{2}-\d{2}T/.test(html))errors.push(route+' : missing recorded timestamp');
+}
 const home=await readFile(await locate('/'),'utf8');
 if(!home.includes('id="activity"')||!home.includes('GitHub Activity')||!home.includes('https://github.com/EvanHan-dev'))errors.push('Missing account activity section or source');
 if(home.includes('data-status="available"')){
@@ -29,7 +33,7 @@ for(const route of ['/portal/projects/','/portal/projects/agv-rollout/']){
   const html=await readFile(await locate(route),'utf8');
   if(!/<time\b[^>]*datetime="2026-06"[^>]*>2026\.06<\/time>/.test(html))errors.push(route+' : AGV completion month missing');
 }
-for(const file of pages.filter(file=>relative(root,file).startsWith('portal/docs/') && relative(root,file)!=='portal/docs/index.html')){
+for(const file of pages.filter(file=>relative(root,file).startsWith(join('portal','docs')+sep) && relative(root,file)!==join('portal','docs','index.html'))){
   const html=await readFile(file,'utf8');
   const tables=[...html.matchAll(/<table(?:\s|>)/g)].length;
   const wrapped=[...html.matchAll(/class="markdown-table-scroll"/g)].length;

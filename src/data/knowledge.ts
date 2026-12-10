@@ -125,6 +125,13 @@ export const networkGuides = [
     "icon": "NET",
     "tag": "Network",
     "href": "/portal/docs/network-recovery/"
+  },
+  {
+    "title": "멱등성 — 재시도와 중복 처리의 경계",
+    "description": "업무 식별자, 원자적 저장, 응답 유실과 동시 요청 검증",
+    "icon": "KEY",
+    "tag": "Network",
+    "href": "/portal/docs/network-idempotency/"
   }
 ];
 export const databaseGuides = [
@@ -199,7 +206,7 @@ export const learningPaths = [
  {level:'02 / INTERMEDIATE',title:'Desktop application development',description:'UI 상태 관리와 계층별 책임 분리',steps:[guides[1],guides[4]]},
  {level:'03 / PRACTICAL',title:'Industrial communication',description:'PLC Handshake, TCP 스트림 및 장애 대응',steps:[guides[2],guides[3],tools[4]]},
  {level:'04 / ENGINEERING',title:'Software design & reliability',description:'변경에 대응하는 구조, 의존성, 동시 실행, 상태 전이와 운영 안정성을 학습합니다.',steps:designGuides},
- {level:'05 / NETWORK',title:'Network communication & integration',description:'통신 계층부터 소켓 구현, 메시지 연계, API와 장애 복구까지 단계별로 학습합니다.',steps:networkGuides},
+ {level:'05 / NETWORK',title:'Network communication & integration',description:'통신 계층부터 소켓 구현, 메시지 연계, API와 장애 복구, 멱등성까지 단계별로 학습합니다.',steps:networkGuides},
  {level:'06 / DATA',title:'Database design & integration',description:'데이터 관계, 설계, 조회 성능, 트랜잭션과 C# 연동을 학습합니다.',steps:[...databaseGuides,tools[5]]}
 ];
 export const layers = [
@@ -213,7 +220,7 @@ export const projects = [
  {title:'WPF Monitoring Sample',description:'UI와 통신 서비스 분리를 연습하는 독립 예제 프로젝트. 현재 설계 가이드만 제공.',href:guides[1].href,tag:'WPF',status:'예제 프로젝트 기획'},
  {title:'TCP Client Sample',description:'프레이밍 및 연결 복구를 테스트하는 독립 예제 프로젝트. 현재 설계 가이드만 제공.',href:guides[3].href,tag:'Network',status:'예제 프로젝트 기획'}
 ];
-export const blogEntries = articles.map((a,i)=>({...a,tag:['Network','WPF','PLC'][i]}));
+export const blogEntries = articles;
 export const searchEntries = [
  {title:'About the Developer — Jiwon Han',description:'한지원 · 설비 자동화 소프트웨어 개발, 로보틱스 교육, 개발 철학 및 프로젝트 경험',href:'/about/',tag:'Profile',type:'About'},
  {title:'AGV 현장 구축 및 양산 안정화',description:'AGV 운행 구성, PLC 연계, MQTT 장애 분석, 시운전 및 양산 대응 사례',href:'/portal/projects/agv-rollout/',tag:'PLC',type:'Projects'},

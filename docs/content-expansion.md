@@ -34,6 +34,7 @@ Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides.
 - Connect examples to general software development and equipment automation when appropriate, without restricting all content to automation.
 - Separate independently authored examples from confirmed project experience; keep internal work material private.
 - End with where the concept can be applied, a concrete experiment, and related learning.
+- Blog articles use explicit per-article tag metadata in `src/data/portal.ts`; never infer tags from array positions. Link core Docs in both directions and include the relevant Learn path. Identify the limits of a related Tool instead of implying it verifies a different technology.
 - This is a writing guideline inferred from the user's requested tone, not a claim of model retraining.
 
 ## Content dates

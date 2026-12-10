@@ -42,6 +42,28 @@ try{
       await noOverflow(page,route,width);
       assert.equal(await page.locator('#portal-nav').isVisible(),width>960,route+' navigation');
     }
+    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/']){
+      await open(page,route);
+      await noOverflow(page,route,width);
+      assert.ok(await page.locator('article time[datetime]').count()>0,route+' content dates');
+      await page.locator('#theme-toggle').click();
+      await noOverflow(page,route+' dark',width);
+      await page.locator('#theme-toggle').click();
+    }
+    await open(page,'/portal/blog/');
+    for(const [tag,href] of [['Network','/blog/retrying-without-duplicates/'],['Network','/blog/designing-for-connection/'],['WPF','/blog/wpf-mvvm/'],['PLC','/blog/from-signals-to-context/']]){
+      await page.locator('#blog-tag').selectOption(tag);
+      assert.equal(await page.locator('#blog-list a[href="'+href+'"]').isVisible(),true,href+' tag');
+    }
+    await page.locator('#blog-tag').selectOption('WPF');
+    assert.equal(await page.locator('#blog-list a[href="/blog/retrying-without-duplicates/"]').isVisible(),false);
+    await open(page,'/portal/search/');
+    await page.locator('#search-query').fill('멱등성');
+    for(const href of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/']){
+      assert.equal(await page.locator('#search-results a[href="'+href+'"]').isVisible(),true,href+' search');
+    }
+    await open(page,'/portal/learn/');
+    assert.equal(await page.locator('#path-4 a[href="/portal/docs/network-idempotency/"]').count(),1);
     await open(page,'/');
     const toggle=page.locator('#mobile-menu-toggle');
     if(width<=960){

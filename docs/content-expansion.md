@@ -17,7 +17,7 @@ The existing EVAN Developers portal and Quiet Reverie design remain the foundati
 - Content first: enrich current pages and link related resources before introducing new sections or rebuilding navigation.
 - Cover software engineering broadly; do not limit the portal to industrial automation.
 - Documentation follows basics → practical application → extension. Identify code prerequisites, limitations, and verification methods.
-- A reusable default format should follow a mature reference, as established by Project DEFAULT.
+- Apply Engineering Content Standard v3.0 and [Blog writing rules](blog-default.md). Use reference blogs for communication quality, not a mandatory template.
 - Distinguish confirmed personal experience from general educational examples. No private work materials or fabricated accomplishments.
 - Use independently created diagrams and clearly labelled simulated data where useful.
 - Validate links, build and existing tests before merging. Code samples that have not been compiled must not be described as verified production code.
@@ -29,13 +29,12 @@ Expand the six existing C#, WPF, PLC, Network, Architecture and Database guides.
 ## Editorial voice — applied learning notes
 
 - Korean polite written style (합니다/겠습니다/생각합니다). No casual speech inside published content.
-- Begin with why I want to understand a concept and what problem it can solve; explain learning outcomes before syntax.
+- Choose an opening and structure suited to the technical subject; do not require learning motivations, objectives or reflections in every article.
 - Use a reflective developer perspective: practical questions, choices, reasoning, trade-offs, examples, and verification. Do not invent personal anecdotes or imply unverified code was deployed.
 - Connect examples to general software development and equipment automation when appropriate, without restricting all content to automation.
 - Separate independently authored examples from confirmed project experience; keep internal work material private.
-- End with where the concept can be applied, a concrete experiment, and related learning.
-- Blog articles use explicit per-article tag metadata in `src/data/portal.ts`; never infer tags from array positions. Link core Docs in both directions and include the relevant Learn path. Identify the limits of a related Tool instead of implying it verifies a different technology.
-- This is a writing guideline inferred from the user's requested tone, not a claim of model retraining.
+- Use concrete technical titles, actual implementation where it matters, and concise verification scope. Keep existing URLs when improving titles.
+- Blog articles use explicit per-article tag metadata in `src/data/portal.ts`; never infer tags from array positions. Link core Docs in both directions and include genuinely related Learn, Tools or Architecture resources. Prefer improving existing Docs over creating overlapping documents; new Docs are not mandatory per Blog.
 
 ## Content dates
 

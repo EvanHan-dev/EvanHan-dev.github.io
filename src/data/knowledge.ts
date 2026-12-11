@@ -127,8 +127,8 @@ export const networkGuides = [
     "href": "/portal/docs/network-recovery/"
   },
   {
-    "title": "멱등성 — 재시도와 중복 처리의 경계",
-    "description": "업무 식별자, 원자적 저장, 응답 유실과 동시 요청 검증",
+    "title": "Idempotency Key와 멱등성",
+    "description": "Idempotency Key, SQL Server 트랜잭션과 Dapper 구현",
     "icon": "KEY",
     "tag": "Network",
     "href": "/portal/docs/network-idempotency/"

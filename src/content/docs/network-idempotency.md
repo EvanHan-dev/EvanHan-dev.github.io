@@ -1,20 +1,20 @@
 ---
-title: "멱등성 — 재시도와 중복 처리의 경계"
-description: "업무 식별자와 원자적 저장으로 응답 유실, 동시 재시도, 보존 기간을 검토합니다."
+title: "Idempotency Key와 멱등성"
+description: "키 범위와 원자적 저장을 이해하고 Python·SQLite 예제로 동시 요청, 롤백과 잠금을 검증합니다."
 ---
-## 이 내용을 공부하는 이유와 학습 목표
+## 멱등성과 요청 식별
 
-타임아웃은 호출자가 정해진 시간 안에 결과를 받지 못했다는 관찰입니다. 업무가 실행되지 않았다는 증거는 아닙니다. 재시도를 추가하기 전에 같은 업무의 반복 실행을 어떻게 식별할지 이해하고 싶었습니다.
+타임아웃은 호출자가 정해진 시간 안에 결과를 받지 못했다는 관찰입니다. 업무가 실행되지 않았다는 증거는 아닙니다. Idempotency Key는 재시도한 요청이 앞선 요청과 같은 업무 의도인지 식별하는 데 사용합니다.
 
-이 문서에서는 업무 키와 시도별 추적 ID를 구분하고, 로컬 DB 안에서 중복을 막는 경계, 외부 부작용에 남는 한계, 장애 시 검증 기준을 학습합니다. 실제 회사 시스템과 무관한 가상의 작업 등록 API를 사용합니다.
+업무 키와 시도별 추적 ID를 구분한 뒤, 가상의 작업 등록 기능을 Python과 SQLite로 구현하겠습니다. 핵심은 같은 키를 비교하는 조건문뿐 아니라 키 기록과 업무 데이터를 함께 저장하는 트랜잭션입니다.
 
 ## 선행 지식과 적용 환경
 
-[REST API](/portal/docs/network-rest/), [트랜잭션](/portal/docs/database-transaction/), [동시성 제어](/portal/docs/database-concurrency/)를 먼저 읽으면 좋겠습니다. 아래 알고리즘은 특정 언어나 DB의 실행 코드가 아닌 **설계용 의사 코드**입니다. 실제 DB의 유일 제약, 격리 수준, 잠금 대기와 예외 처리 방식에 맞게 구현해야 하며 이 문서에서 컴파일·DB 실행 검증을 완료하지 않았습니다.
+[REST API](/portal/docs/network-rest/), [트랜잭션](/portal/docs/database-transaction/), [동시성 제어](/portal/docs/database-concurrency/)를 먼저 읽으면 좋겠습니다. 실행 예제는 Python 3.12 이상과 표준 라이브러리 sqlite3를 사용하며 추가 패키지는 필요하지 않습니다. HTTP 엔드포인트 대신 DB 저장 함수를 직접 호출합니다.
 
 대상은 하나의 관계형 DB에 작업과 요청 결과를 함께 저장하는 동기 등록 API입니다. 결제, 메시지 전송, 실제 설비 동작처럼 DB 밖의 효과는 뒤에서 별도로 다룹니다.
 
-## 핵심 개념: 무엇이 같아야 할까?
+## 키의 범위와 요청 내용 비교
 
 멱등성(Idempotency)은 같은 요청을 반복해도 의도된 효과가 한 번 요청했을 때와 같다는 성질입니다. HTTP의 의미와 자동 재시도 조건은 [RFC 9110 §9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)에서 확인할 수 있습니다. 응답의 동일성과 부작용의 동일성은 구분합니다.
 
@@ -29,7 +29,7 @@ description: "업무 식별자와 원자적 저장으로 응답 유실, 동시 �
 
 요청 내용 비교는 JSON 문자열의 공백이나 속성 순서를 그대로 비교하는 방식보다 검증을 마친 업무 필드를 정규화하는 방식이 적합합니다. 서버 기본값과 스키마 버전도 포함할지 정합니다. 해시를 저장한다면 정규화 규칙을 버전으로 관리하고 충돌 위험을 검토합니다. 민감한 원문을 로그에 남겨 비교하지 않습니다.
 
-## 실무 적용 예제: DB 안의 원자적 저장
+## 원자적 저장의 범위
 
 가상 API의 계약을 다음처럼 정하겠습니다. 이는 예제 정책이며 모든 서비스의 표준 동작은 아닙니다.
 
@@ -63,7 +63,55 @@ DB 트랜잭션 시작
 
 키와 작업, 결과를 같은 트랜잭션에 넣는 이유는 키만 저장된 상태나 작업만 저장된 상태가 영속화되지 않도록 하기 위해서입니다. 커밋 응답 자체가 유실되면 서버도 결과를 확신하지 못할 수 있습니다. 새 키로 업무를 재실행하기 전에 기존 키의 커밋 여부를 조회해야 합니다.
 
-## 계층별 책임과 취소
+## SQLite로 구현하기
+
+[전체 Python 소스](/examples/idempotency_sqlite.py)를 `idempotency_sqlite.py`로 저장합니다. `initialize()`는 작업 테이블과 등록 요청 전용 테이블을 만듭니다. 요청 테이블의 기본 키는 `(principal, request_key)`이며, 작업 종류는 이 테이블을 사용하는 `register_job()`의 등록 기능으로 한정합니다. 여러 API에서 같은 테이블을 공유하려면 작업 종류도 키 범위에 포함해야 합니다.
+
+핵심 코드는 다음과 같습니다. `db`는 `isolation_level=None, timeout=2`로 연 연결입니다. 자동으로 시작되는 Python 레거시 트랜잭션 대신 SQL로 시작과 종료를 명시하고, 같은 연결에서 두 INSERT를 실행합니다.
+
+```python
+db.execute("BEGIN IMMEDIATE")
+previous = db.execute(
+    "SELECT request_json, job_id FROM create_job_requests "
+    "WHERE principal = ? AND request_key = ?",
+    (principal, request_key),
+).fetchone()
+if previous is not None:
+    if previous[0] != payload:
+        raise KeyConflict("Key reused with different input")
+    job_id = previous[1]
+else:
+    job_id = str(uuid4())
+    db.execute("INSERT INTO jobs VALUES (?, ?)", (job_id, title))
+    db.execute(
+        "INSERT INTO create_job_requests VALUES (?, ?, ?, ?)",
+        (principal, request_key, payload, job_id),
+    )
+db.execute("COMMIT")
+```
+
+SQLite의 `BEGIN IMMEDIATE`는 조회 전에 쓰기 트랜잭션을 시작합니다. 따라서 다른 쓰기 연결은 이 트랜잭션이 끝날 때까지 기다리거나 잠금 오류를 받습니다. 조회 후 INSERT하는 위 순서는 이 잠금 조건 아래에서 사용하며, 잠금 없는 일반적인 SELECT 후 INSERT 패턴으로 옮기면 안 됩니다. [SQLite 트랜잭션 문서](https://www.sqlite.org/lang_transaction.html)의 동작을 기준으로 합니다.
+
+전체 소스는 실패 시 활성 트랜잭션을 롤백하고 예외를 전달합니다. `BaseException`을 잡는 목적은 중단 예외에도 정리 코드를 실행한 뒤 다시 던지기 위한 것입니다. 호출자는 `KeyConflict`, 입력 검증 오류, SQLite 오류를 구분합니다. 일반 `IntegrityError`를 모두 중복 요청으로 간주하거나 `INSERT OR REPLACE`로 기존 기록을 덮어쓰지 않습니다. [SQLite 충돌 처리](https://www.sqlite.org/lang_conflict.html)에서 REPLACE의 삭제 동작을 확인할 수 있습니다.
+
+요청 값은 SQL 매개변수로 전달합니다. `principal`은 인증된 서버 컨텍스트에서 얻는 값을 전제로 하며, 샘플 함수가 인증 기능을 제공하지는 않습니다. 요청 비교에는 제목 필드의 JSON 표현을 저장합니다. 이 예제에서는 공백이 다른 제목을 다른 입력으로 취급합니다. 다중 필드나 기본값이 있는 API에는 별도의 정규화 규칙이 필요합니다.
+
+다음 코드를 소스 파일과 같은 폴더의 `demo.py`로 저장하고 `python demo.py`로 실행합니다. 임시 디렉터리를 사용하므로 기존 DB를 변경하지 않습니다.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from idempotency_sqlite import initialize, register_job
+
+with TemporaryDirectory() as folder:
+    db = Path(folder) / "jobs.db"
+    initialize(db)
+    first = register_job(db, "demo-user", "key-1", "Example job")
+    second = register_job(db, "demo-user", "key-1", "Example job")
+    print(first == second)  # True
+```
+
+## 애플리케이션의 취소와 결과 확인
 
 UI Layer는 전송 중, 결과 확인 중, 완료, 확인 필요 상태를 표시하고 업무 키를 유지합니다. Service Layer는 같은 업무의 재시도 정책, 전체 시간 한도와 결과 조회를 결정합니다. 데이터 접근 계층은 트랜잭션과 유일 제약 충돌을 처리합니다.
 
@@ -94,26 +142,42 @@ DB 커밋과 외부 메시지 송신을 하나의 로컬 트랜잭션으로 묶�
 
 ## 테스트와 검증 방법
 
-아래는 실제 구현 후 수행할 검증 계획입니다. 이 문서의 실행 결과를 의미하지 않습니다. 프로세스 내부 모의 저장소만으로 DB의 동시성 보장을 검증하지 않고, 대상 DB와 두 연결 이상을 사용하는 통합 테스트를 포함합니다.
+저장소에서 다음 명령으로 [예제 테스트](https://github.com/EvanHan-dev/EvanHan-dev.github.io/blob/main/examples/idempotency-sqlite/test_idempotency.py)를 실행합니다. 각 테스트는 임시 파일 DB를 만들고 종료 후 정리합니다.
+
+```sh
+python -m unittest discover -s examples/idempotency-sqlite -v
+```
+
+Python 3.12.10 / SQLite 3.49.1에서 다음 8개 테스트가 통과했습니다. CI에서도 Python 3.12로 같은 테스트를 실행합니다.
+
+| 실행한 조건 | 확인한 결과 |
+|---|---|
+| 커밋 후 반환값을 버리고 같은 키로 재호출 | 작업 1개, 재호출 결과 ID 동일 |
+| 같은 키에 다른 제목 전달 | KeyConflict, 기존 작업 유지 |
+| 서로 다른 사용자 범위의 같은 키 | 작업 2개, 서로 다른 ID |
+| 같은 제목에 서로 다른 키 | 작업 2개 |
+| 두 스레드가 독립 연결로 같은 키 등록 | 작업 1개, 두 결과 ID 동일 |
+| 키 기록 INSERT에 트리거로 오류 주입 | 작업과 키 모두 0개, 트리거 제거 후 정상 등록 |
+| 다른 연결이 쓰기 잠금을 보유 | SQLITE_BUSY, 작업과 키 모두 0개 |
+| 빈 값·공백·길이 초과·잘못된 타입 | 입력 거절, 저장 0개 |
+
+응답 유실은 반환값 폐기로 모사한 결과이며 HTTP 연결을 실제로 끊은 실험은 아닙니다. 아래 항목은 추가 검증 계획입니다.
 
 | 조건 | 확인할 결과 |
 |---|---|
-| 같은 키·같은 내용 순차 2회 | 작업 1개, 동일 작업 ID |
-| 같은 키·같은 내용 동시 2회 | 작업 1개, 대기·재조회 계약 준수 |
-| 같은 키·다른 내용 | 충돌, 기존 작업 불변 |
-| 서로 다른 인증 주체의 같은 키 | 각 범위 분리, 상대 결과 미노출 |
 | 커밋 전 프로세스 종료 | 키와 업무 모두 롤백, 재요청으로 1개 생성 |
-| 커밋 직후 응답 유실 | 같은 키로 기존 작업 확인, 중복 0개 |
+| 실제 HTTP 응답 연결 종료 | 같은 키로 기존 작업 확인, 중복 0개 |
 | 커밋 결과 확인 중 DB 단절 | 결과 불확실 유지, 새 키로 자동 실행하지 않음 |
 | 잠금 대기 한도·취소 | 자원 해제, 서버 처리 완료 여부 별도 확인 |
 | 보존 기간 이후 늦은 요청 | 정한 만료 계약대로 처리 |
 
-HTTP 응답뿐 아니라 DB의 작업 수, 키별 결과, 로그의 상관관계를 확인합니다. 유지보수 중에는 정규화 규칙과 보존 정책 변경이 기존 키를 무효화하지 않는지도 회귀 테스트합니다.
+이 샘플에는 HTTP 인증·응답 코드, 로그 저장, 키 만료 정책과 자동 재시도가 없습니다. SQLite의 단일 쓰기 트랜잭션은 학습 범위를 단순하게 만들지만 대량 병렬 쓰기 처리량의 근거가 되지는 않습니다. 대상 DB를 바꾸면 유일 제약 충돌과 잠금·격리 동작부터 다시 검증해야 합니다.
+
+구현 시 Python의 트랜잭션 제어와 연결 수명은 [sqlite3 공식 문서](https://docs.python.org/3.12/library/sqlite3.html#transaction-control)를 함께 확인합니다. 커넥션의 컨텍스트 관리와 연결 종료는 구분되므로 전체 예제는 `closing()`으로 연결을 닫습니다.
 
 ## 관련 학습과 기술 기록
 
-- Blog: [응답이 없으면 다시 보내도 될까요?](/blog/retrying-without-duplicates/) — 문제를 선택한 이유와 설계 판단
+- Blog: [API 재시도 시 중복 요청 방지하기](/blog/retrying-without-duplicates/) — 설계 선택과 SQLite 검증 결과
 - Docs: [REST API](/portal/docs/network-rest/) → [통신 장애 대응](/portal/docs/network-recovery/) → 이 문서
 - Docs: [트랜잭션](/portal/docs/database-transaction/) · [동시성 제어](/portal/docs/database-concurrency/) · [상태 머신](/portal/docs/design-state-machine/)
 - Learn: [Network communication & integration](/portal/learn/#path-4)
-- Tools: [PLC Handshake Simulator](/portal/tools/#pio)는 타임아웃 상태 관찰에 사용합니다. HTTP 멱등성이나 DB 중복 방지를 실행하는 실습은 아닙니다.

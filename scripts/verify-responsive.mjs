@@ -51,6 +51,16 @@ try{
       await page.locator('#theme-toggle').click();
     }
     await open(page,'/portal/blog/');
+    assert.match(await page.locator('#blog-list a[href="/blog/retrying-without-duplicates/"] h3').textContent(),/API 재시도 시 중복 요청 방지하기/);
+    await open(page,'/portal/docs/network-idempotency/');
+    const example=await page.request.get(origin+'/examples/idempotency_sqlite.py');
+    assert.equal(example.status(),200,'downloadable Python example');
+    assert.match(await example.text(),/def register_job\(/);
+    if(width<=390){
+      const code=page.locator('.doc-content pre.astro-code').first();
+      assert.ok(await code.evaluate(el=>el.scrollWidth>el.clientWidth),'mobile code must scroll locally');
+    }
+    await open(page,'/portal/blog/');
     for(const [tag,href] of [['Network','/blog/retrying-without-duplicates/'],['Network','/blog/designing-for-connection/'],['WPF','/blog/wpf-mvvm/'],['PLC','/blog/from-signals-to-context/']]){
       await page.locator('#blog-tag').selectOption(tag);
       assert.equal(await page.locator('#blog-list a[href="'+href+'"]').isVisible(),true,href+' tag');

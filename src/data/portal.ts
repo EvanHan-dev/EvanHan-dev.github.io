@@ -15,7 +15,7 @@ export const topics = [
 {title:'Database & SQL',icon:'DB',description:'SQL, Dapper 및 Repository'}
 ];
 export const articles = [
-{title:'응답이 없으면 다시 보내도 될까요?',description:'타임아웃 이후의 재시도와 멱등성 설계',href:'/blog/retrying-without-duplicates/',tag:'Network'},
+{title:'API 재시도 시 중복 요청 방지하기',description:'멱등성 키와 SQLite 트랜잭션으로 중복 등록 검증',href:'/blog/retrying-without-duplicates/',tag:'Network'},
 {title:'Designing for a connection that can fail',description:'TCP/IP 연결 장애에 대한 설계 질문',href:'/blog/designing-for-connection/',tag:'Network'},
 {title:'Why separate the view from the work?',description:'WPF와 MVVM 소개',href:'/blog/wpf-mvvm/',tag:'WPF'},
 {title:'From equipment signals to useful context',description:'PLC에서 MES까지의 데이터 흐름',href:'/blog/from-signals-to-context/',tag:'PLC'}

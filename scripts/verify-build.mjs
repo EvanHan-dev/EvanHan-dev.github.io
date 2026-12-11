@@ -13,6 +13,19 @@ for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-i
   if(!/<time\b[^>]*datetime="\d{4}-\d{2}-\d{2}T/.test(html))errors.push(route+' : missing recorded timestamp');
 }
 const home=await readFile(await locate('/'),'utf8');
+for(const [route,title] of [
+  ['/blog/retrying-without-duplicates/','API 재시도 시 중복 요청 방지하기'],
+  ['/portal/docs/network-idempotency/','Idempotency Key와 멱등성']
+]){
+  const html=await readFile(await locate(route),'utf8');
+  if(!html.includes(title))errors.push(route+' : revised title missing');
+  for(const listing of ['/portal/search/',route.startsWith('/blog/')?'/portal/blog/':'/portal/docs/']){
+    const listHtml=await readFile(await locate(listing),'utf8');
+    if(!listHtml.includes(title))errors.push(listing+' : revised title missing');
+  }
+}
+const retryArticle=await readFile(await locate('/blog/retrying-without-duplicates/'),'utf8');
+if(!retryArticle.includes('id="retry-title-1"')||!retryArticle.includes('id="retry-title-2"'))errors.push('Retry sequence diagrams missing');
 if(!home.includes('id="activity"')||!home.includes('GitHub Activity')||!home.includes('https://github.com/EvanHan-dev'))errors.push('Missing account activity section or source');
 if(home.includes('data-status="available"')){
   for(const id of ['activity-daily','activity-weekly','activity-cumulative']){

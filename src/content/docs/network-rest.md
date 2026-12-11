@@ -80,6 +80,6 @@ HTTP 성공 응답이 반드시 업무 완료를 의미하지는 않습니다. �
 
 ## 관련 학습
 
-등록 API의 응답이 유실되었을 때는 [멱등성 — 재시도와 중복 처리의 경계](/portal/docs/network-idempotency/)에서 업무 키, 같은 키의 내용 충돌, DB 트랜잭션과 보존 기간을 이어서 살펴봅니다. [관련 Blog](/blog/retrying-without-duplicates/)에는 가상의 문제 상황과 선택 기준을 정리했습니다.
+등록 API의 응답이 유실되었을 때는 [Idempotency Key와 멱등성](/portal/docs/network-idempotency/)에서 업무 키, 같은 키의 내용 충돌, DB 트랜잭션과 보존 기간을 이어서 살펴봅니다. [API 재시도 시 중복 요청 방지하기](/blog/retrying-without-duplicates/)에는 응답 유실 상황과 재시도 정책을 정리했습니다.
 
 [비동기 프로그래밍](/portal/docs/csharp/) · [Interface](/portal/docs/csharp-interface/) · [통신 장애 대응](/portal/docs/network-recovery/)

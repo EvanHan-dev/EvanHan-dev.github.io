@@ -80,6 +80,6 @@ public sealed class RetryingQuery(
 
 ## 관련 학습
 
-조회와 달리 등록·변경 명령은 응답 유실 후 중복 실행을 검토해야 합니다. [멱등성 문서](/portal/docs/network-idempotency/)에서 키와 업무의 원자적 저장, 동시 요청과 결과 불확실 상태의 검증 계획을 확인하고, [관련 Blog](/blog/retrying-without-duplicates/)에서 설계 판단을 읽을 수 있습니다.
+조회와 달리 등록·변경 명령은 응답 유실 후 중복 실행을 검토해야 합니다. [Idempotency Key와 멱등성](/portal/docs/network-idempotency/)에서 SQL Server 및 Dapper 구현을 살펴보고, [API 재시도 시 중복 요청 방지하기](/blog/retrying-without-duplicates/)에서 응답 유실 이후의 처리 흐름을 확인할 수 있습니다.
 
 [TCP/IP](/portal/docs/network-tcp/) · [MQTT](/portal/docs/network-mqtt/) · [상태 머신](/portal/docs/design-state-machine/) · [AGV 사례 연구](/portal/projects/agv-rollout/)

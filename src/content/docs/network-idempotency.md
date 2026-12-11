@@ -82,15 +82,15 @@ CREATE OR ALTER PROCEDURE dbo.RegisterDemoJob
 AS
 BEGIN
     SET NOCOUNT ON;
+    -- 별도의 최상위 호출로 실행합니다.
+    IF @@TRANCOUNT <> 0
+        RETURN 1;
+
     SET XACT_ABORT ON;
 
     IF @PrincipalId IS NULL OR @RequestKey IS NULL
        OR @Quantity IS NULL OR @Quantity <= 0
         THROW 50001, 'Invalid request.', 1;
-
-    -- 이 프로시저가 최상위 트랜잭션을 소유합니다.
-    IF @@TRANCOUNT <> 0
-        THROW 50003, 'Ambient transaction not supported.', 1;
 
     DECLARE @JobId bigint, @SavedQuantity int;
     DECLARE @Replayed bit = 0;
@@ -227,7 +227,7 @@ public sealed class JobRepository(
 }
 ```
 
-API의 상위 계층에서 오류 번호 50002를 HTTP 409 등 정해진 충돌 응답으로 변환할 수 있습니다. 타임아웃이나 취소는 커밋 실패를 증명하지 않으므로, 결과가 불확실하면 기존 키를 보존하고 같은 업무의 결과 확인을 이어갑니다. 위 Repository는 명령을 자동으로 재실행하지 않습니다.
+API의 상위 계층에서 오류 번호 50002를 HTTP 409 등 정해진 충돌 응답으로 변환할 수 있습니다. 타임아웃이나 취소는 커밋 실패를 증명하지 않으므로, 결과가 불확실하면 기존 키를 보존하고 같은 업무의 결과 확인을 이어갑니다. 위 Repository는 명령을 자동으로 재실행하지 않습니다. 프로시저는 외부 트랜잭션이 없는 연결에서 호출하는 계약이며, 외부 트랜잭션이 있으면 결과 행 없이 반환하므로 QuerySingleAsync는 실패합니다.
 
 ### 계층별 역할
 

@@ -1,69 +1,253 @@
 ---
 title: "Idempotency Key와 멱등성"
-description: "키 범위와 원자적 저장을 이해하고 Python·SQLite 예제로 동시 요청, 롤백과 잠금을 검증합니다."
+description: "Idempotency Key의 범위, SQL Server·Dapper 구현과 Python·SQLite 중복 요청 검증"
 ---
-## 멱등성과 요청 식별
+## 멱등성(Idempotency)
 
-타임아웃은 호출자가 정해진 시간 안에 결과를 받지 못했다는 관찰입니다. 업무가 실행되지 않았다는 증거는 아닙니다. Idempotency Key는 재시도한 요청이 앞선 요청과 같은 업무 의도인지 식별하는 데 사용합니다.
+멱등성은 동일한 요청을 여러 번 수행했을 때 의도된 효과가 한 번 수행했을 때와 같은 성질을 의미합니다. 응답 코드나 본문까지 반드시 동일해야 하는 것은 아닙니다.
 
-업무 키와 시도별 추적 ID를 구분한 뒤, 가상의 작업 등록 기능을 Python과 SQLite로 구현하겠습니다. 핵심은 같은 키를 비교하는 조건문뿐 아니라 키 기록과 업무 데이터를 함께 저장하는 트랜잭션입니다.
+HTTP에서는 GET, PUT, DELETE 등이 멱등성을 갖는 메서드로 정의됩니다. POST는 기본적으로 멱등성이 보장되지 않으므로 등록 API에서 안전한 재시도를 지원하려면 별도의 처리 계약이 필요합니다. 자세한 의미는 [RFC 9110 §9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)를 참고합니다.
 
-## 선행 지식과 적용 환경
+## Idempotency Key
 
-[REST API](/portal/docs/network-rest/), [트랜잭션](/portal/docs/database-transaction/), [동시성 제어](/portal/docs/database-concurrency/)를 먼저 읽으면 좋겠습니다. 실행 예제는 Python 3.12 이상과 표준 라이브러리 sqlite3를 사용하며 추가 패키지는 필요하지 않습니다. HTTP 엔드포인트 대신 DB 저장 함수를 직접 호출합니다.
+Idempotency Key는 하나의 업무 요청을 식별하기 위한 값입니다. 클라이언트는 새로운 업무를 요청할 때 키를 생성하고, 동일한 업무를 다시 요청할 때는 기존 키를 사용합니다.
 
-대상은 하나의 관계형 DB에 작업과 요청 결과를 함께 저장하는 동기 등록 API입니다. 결제, 메시지 전송, 실제 설비 동작처럼 DB 밖의 효과는 뒤에서 별도로 다룹니다.
+```http
+POST /jobs HTTP/1.1
+Content-Type: application/json
+Idempotency-Key: 7a3c6820-2359-4fb6-9403-c91c6e7a2631
 
-## 키의 범위와 요청 내용 비교
-
-멱등성(Idempotency)은 같은 요청을 반복해도 의도된 효과가 한 번 요청했을 때와 같다는 성질입니다. HTTP의 의미와 자동 재시도 조건은 [RFC 9110 §9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)에서 확인할 수 있습니다. 응답의 동일성과 부작용의 동일성은 구분합니다.
-
-| 식별 정보 | 역할 | 재시도할 때 |
-|---|---|---|
-| 업무 키 | 동일한 등록 의도를 식별 | 유지합니다 |
-| 시도별 추적 ID | 한 번의 전송과 로그를 연결 | 새로 발급할 수 있습니다 |
-| 요청 내용 | 같은 키의 잘못된 재사용을 판별 | 의미상 같아야 합니다 |
-| 업무 결과 ID | 만들어진 작업을 조회 | 기존 결과를 사용합니다 |
-
-키의 범위는 서버가 인증으로 확인한 사용자 또는 테넌트, 작업 종류, 키의 조합으로 정할 수 있습니다. 클라이언트가 보낸 테넌트 값만 신뢰하면 다른 사용자의 결과가 노출될 수 있습니다. 키는 인증 수단이 아니므로 재요청과 결과 조회에도 권한 검사가 필요합니다.
-
-요청 내용 비교는 JSON 문자열의 공백이나 속성 순서를 그대로 비교하는 방식보다 검증을 마친 업무 필드를 정규화하는 방식이 적합합니다. 서버 기본값과 스키마 버전도 포함할지 정합니다. 해시를 저장한다면 정규화 규칙을 버전으로 관리하고 충돌 위험을 검토합니다. 민감한 원문을 로그에 남겨 비교하지 않습니다.
-
-## 원자적 저장의 범위
-
-가상 API의 계약을 다음처럼 정하겠습니다. 이는 예제 정책이며 모든 서비스의 표준 동작은 아닙니다.
-
-- 새 키면 작업을 한 번 등록합니다.
-- 같은 키·같은 내용이면 기존 작업 ID와 정해진 결과를 반환합니다.
-- 같은 키·다른 내용이면 충돌로 처리합니다.
-- 동시 요청의 대기 한도를 넘으면 결과를 확정하지 않고, 같은 키로 결과 확인을 이어가도록 안내합니다.
-
-```text
-RequestResults: (principal, operation, key) UNIQUE NOT NULL
-                normalized_request, job_id, result
-Jobs:           job_id PRIMARY KEY, validated_fields
-
-인증·권한 확인 및 입력 검증
-DB 트랜잭션 시작
-  RequestResults에 키 확보 시도
-  확보한 경우:
-    Jobs에 작업 저장
-    같은 RequestResults 행에 작업 ID와 결과 저장
-    커밋
-  이미 존재하는 경우:
-    업무 저장을 실행하지 않음
-    DB별 충돌 처리 후 커밋된 기존 기록을 읽음
-    내용이 다르면 충돌, 같으면 기존 결과 반환
-커밋이 확인된 경우에만 성공 결과 반환
+{"quantity": 10}
 ```
 
-동시에 같은 키를 확보하려는 요청은 DB의 유일 제약으로 경쟁을 해결합니다. 먼저 SELECT해서 없으면 INSERT하는 검사만으로는 두 요청이 동시에 통과할 수 있습니다. 예를 들어 PostgreSQL에서는 유일 제약이 열의 조합을 보호하며, NULL 처리에도 규칙이 있습니다. 그래서 예제 키 구성 요소는 NULL을 허용하지 않는다고 명시했습니다. [공식 제약 문서](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS)를 확인합니다.
+위 헤더는 가상 등록 API에서 정한 계약입니다. 헤더를 전송하는 것만으로 중복 방지가 구현되는 것은 아닙니다.
 
-유일 제약 충돌 이후 계속 같은 트랜잭션에서 조회할 수 있는지는 DB와 사용한 구문에 따라 다릅니다. 트랜잭션이 오류 상태가 되는 구현이라면 롤백 후 새 읽기 트랜잭션을 사용합니다. 경쟁 요청이 아직 커밋하지 않았다면 무기한 기다리지 않고 잠금 대기 한도와 재조회 정책을 적용합니다. 임의의 DB 예외를 모두 중복 요청으로 처리하지 않습니다.
+| 구분 | 역할 |
+|---|---|
+| Idempotency Key | 동일한 업무 요청 식별 |
+| Trace ID | 개별 통신 시도와 로그 추적 |
+| Request Payload | 동일한 키의 요청 내용 비교 |
+| Job ID | 서버가 생성한 작업의 식별자 |
 
-키와 작업, 결과를 같은 트랜잭션에 넣는 이유는 키만 저장된 상태나 작업만 저장된 상태가 영속화되지 않도록 하기 위해서입니다. 커밋 응답 자체가 유실되면 서버도 결과를 확신하지 못할 수 있습니다. 새 키로 업무를 재실행하기 전에 기존 키의 커밋 여부를 조회해야 합니다.
+서버는 인증으로 확인한 사용자 또는 테넌트, 작업 종류, 키를 조합해 식별 범위를 설정합니다. 요청에 포함된 사용자 ID만 신뢰하지 않으며, 기존 결과를 반환할 때도 현재 접근 권한을 확인합니다.
+
+요청 내용을 비교할 때는 JSON 문자열 자체보다 검증된 업무 필드를 기준으로 비교하는 것이 좋습니다. 복잡한 입력을 해시로 관리할 경우 정규화 규칙, 스키마 버전, 충돌 위험을 고려합니다.
+
+## 요청 처리 방식
+
+가상 작업 등록 API에서는 다음 계약을 적용합니다.
+
+| 요청 조건 | 서버 동작 |
+|---|---|
+| 새로운 키 | 작업 생성 및 결과 반환 |
+| 동일한 키, 동일한 내용 | 기존 작업 ID 반환 |
+| 동일한 키, 다른 내용 | 충돌 처리 (예: HTTP 409) |
+| 결과 확인 불가 | 같은 키로 재조회 또는 재시도 |
+
+키의 저장과 업무 등록을 별개로 커밋하면 중간 장애로 인해 기록의 불일치가 발생할 수 있습니다. 여러 테이블을 사용한다면 키, 작업, 결과를 동일한 트랜잭션에 포함합니다.
+
+## SQL Server에서 중복 등록 방지하기
+
+아래는 SQL Server와 .NET 8, Microsoft.Data.SqlClient, Dapper, Microsoft.Extensions.Logging.Abstractions를 사용하는 독립 예제입니다. 하나의 등록 API와 수량(Quantity)이라는 정수 입력만 다룹니다. 별도 테스트 DB에서 실행하며, SQL 및 C#의 실제 실행 검증은 아직 수행하지 않았습니다.
+
+### 테이블 구성
+
+이 예제에서는 작업 행 자체에 Idempotency Key와 원본 요청 수량을 저장합니다. 별도의 결과 테이블 없이 작업 ID를 반환하는 단순한 구조입니다.
+
+```sql
+CREATE TABLE dbo.DemoJobs
+(
+    JobId bigint IDENTITY(1,1) PRIMARY KEY,
+    PrincipalId uniqueidentifier NOT NULL,
+    RequestKey uniqueidentifier NOT NULL,
+    Quantity int NOT NULL CHECK (Quantity > 0),
+    CreatedAt datetime2(3) NOT NULL
+        DEFAULT SYSUTCDATETIME(),
+
+    CONSTRAINT UQ_DemoJobs_Request
+        UNIQUE (PrincipalId, RequestKey)
+);
+GO
+```
+
+PrincipalId는 인증 및 권한 검사를 통과한 서버 측 식별자입니다. 이 테이블은 하나의 작업 등록 기능만을 대상으로 하므로 작업 종류를 별도 키로 관리하지 않습니다. 요청 수량은 최초 요청 비교용 값으로 유지하며, 작업 상태나 변경 가능한 수량은 별도 컬럼 또는 테이블에서 관리합니다.
+
+### 트랜잭션과 동시 요청 처리
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.RegisterDemoJob
+    @PrincipalId uniqueidentifier,
+    @RequestKey uniqueidentifier,
+    @Quantity int
+AS
+BEGIN
+    SET NOCOUNT ON;
+    -- 별도의 최상위 호출로 실행합니다.
+    IF @@TRANCOUNT <> 0
+        RETURN 1;
+
+    SET XACT_ABORT ON;
+
+    IF @PrincipalId IS NULL OR @RequestKey IS NULL
+       OR @Quantity IS NULL OR @Quantity <= 0
+        THROW 50001, 'Invalid request.', 1;
+
+    DECLARE @JobId bigint, @SavedQuantity int;
+    DECLARE @Replayed bit = 0;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @JobId = JobId,
+               @SavedQuantity = Quantity
+        FROM dbo.DemoJobs WITH (UPDLOCK, HOLDLOCK)
+        WHERE PrincipalId = @PrincipalId
+          AND RequestKey = @RequestKey;
+
+        IF @JobId IS NULL
+        BEGIN
+            INSERT INTO dbo.DemoJobs
+                (PrincipalId, RequestKey, Quantity)
+            VALUES
+                (@PrincipalId, @RequestKey, @Quantity);
+
+            SET @JobId = CONVERT(bigint, SCOPE_IDENTITY());
+        END
+        ELSE
+        BEGIN
+            IF @SavedQuantity <> @Quantity
+                THROW 50002, 'Idempotency key conflict.', 1;
+
+            SET @Replayed = 1;
+        END;
+
+        COMMIT TRANSACTION;
+
+        SELECT @JobId AS JobId, @Replayed AS Replayed;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
+END;
+GO
+```
+
+일반 SELECT로 존재 여부를 확인한 뒤 INSERT하면 동시에 들어온 두 요청이 모두 미등록 상태를 관찰할 수 있습니다. 위 예제에서는 유일 제약과 UPDLOCK, HOLDLOCK을 함께 사용하여 조회와 등록을 트랜잭션 안에서 보호합니다. HOLDLOCK은 대상 테이블에 SERIALIZABLE 의미를 적용하고, UPDLOCK은 읽는 과정의 업데이트 잠금을 트랜잭션이 끝날 때까지 유지합니다.
+
+인덱스와 실행 계획에 따라 잠금 범위와 경합이 달라질 수 있으므로 실제 DB에서 동시성 테스트가 필요합니다. 데드락, 명령 타임아웃, 커밋 결과 유실은 여전히 발생할 수 있으며 모든 DB 예외를 중복 요청으로 처리하면 안 됩니다.
+
+참고: [SQL Server Table Hints](https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table?view=sql-server-ver17) · [트랜잭션 잠금 가이드](https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide?view=sql-server-ver17) · [TRY...CATCH](https://learn.microsoft.com/en-us/sql/t-sql/language-elements/try-catch-transact-sql?view=sql-server-ver17)
+
+## C#과 Dapper 연동
+
+Repository는 인증된 사용자 ID와 동일한 업무 키를 전달받아 저장 프로시저를 실행합니다. 새 키 생성과 재시도 여부는 호출하는 Service에서 관리합니다.
+
+```csharp
+using System;
+using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
+
+public sealed class JobResult
+{
+    public long JobId { get; set; }
+    public bool Replayed { get; set; }
+}
+
+public interface IJobRepository
+{
+    Task<JobResult> RegisterAsync(
+        Guid principalId, Guid requestKey,
+        int quantity, CancellationToken token);
+}
+
+public sealed class JobRepository(
+    string connectionString,
+    ILogger<JobRepository> logger) : IJobRepository
+{
+    public async Task<JobResult> RegisterAsync(
+        Guid principalId, Guid requestKey,
+        int quantity, CancellationToken token)
+    {
+        if (principalId == Guid.Empty ||
+            requestKey == Guid.Empty || quantity <= 0)
+            throw new ArgumentException("Invalid job request.");
+
+        try
+        {
+            await using var connection =
+                new SqlConnection(connectionString);
+            await connection.OpenAsync(token);
+
+            var command = new CommandDefinition(
+                "dbo.RegisterDemoJob",
+                new
+                {
+                    PrincipalId = principalId,
+                    RequestKey = requestKey,
+                    Quantity = quantity
+                },
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 10,
+                cancellationToken: token);
+
+            var result = await connection
+                .QuerySingleAsync<JobResult>(command);
+
+            logger.LogInformation(
+                "Job registered. JobId={JobId}, Replayed={Replayed}",
+                result.JobId, result.Replayed);
+
+            return result;
+        }
+        catch (SqlException ex) when (ex.Number == 50002)
+        {
+            logger.LogWarning("Idempotency key conflict.");
+            throw;
+        }
+        catch (OperationCanceledException)
+            when (token.IsCancellationRequested)
+        {
+            logger.LogDebug("Job request canceled.");
+            throw;
+        }
+        catch (SqlException ex)
+        {
+            logger.LogError(
+                "Job request error. SqlError={SqlError}", ex.Number);
+            throw;
+        }
+    }
+}
+```
+
+API의 상위 계층에서 오류 번호 50002를 HTTP 409 등 정해진 충돌 응답으로 변환할 수 있습니다. 타임아웃이나 취소는 커밋 실패를 증명하지 않으므로, 결과가 불확실하면 기존 키를 보존하고 같은 업무의 결과 확인을 이어갑니다. 위 Repository는 명령을 자동으로 재실행하지 않습니다. 프로시저는 외부 트랜잭션이 없는 연결에서 호출하는 계약이며, 외부 트랜잭션이 있으면 결과 행 없이 반환하므로 QuerySingleAsync는 실패합니다.
+
+### 계층별 역할
+
+```text
+View / ViewModel
+    ↓ 입력, 처리 상태 표시
+Client Service
+    ↓ 동일 업무의 Key 보존 및 재시도 정책
+API Service
+    ↓ 인증, 권한, 입력 검증
+Repository
+    ↓ 저장 프로시저 호출
+SQL Server
+    └─ 유일 제약 + 트랜잭션
+```
+
+앱 재시작 이후에도 업무를 복구해야 한다면 최초 요청 전에 키와 입력을 내구성 있는 저장소에 기록해야 합니다. UI에서 취소했더라도 서버의 처리가 이미 완료됐을 수 있으므로 화면에서는 실패와 결과 확인 중인 상태를 구분합니다.
 
 ## SQLite로 구현하기
+
 
 [전체 Python 소스](/examples/idempotency_sqlite.py)를 `idempotency_sqlite.py`로 저장합니다. `initialize()`는 작업 테이블과 등록 요청 전용 테이블을 만듭니다. 요청 테이블의 기본 키는 `(principal, request_key)`이며, 작업 종류는 이 테이블을 사용하는 `register_job()`의 등록 기능으로 한정합니다. 여러 API에서 같은 테이블을 공유하려면 작업 종류도 키 범위에 포함해야 합니다.
 
@@ -111,36 +295,9 @@ with TemporaryDirectory() as folder:
     print(first == second)  # True
 ```
 
-## 애플리케이션의 취소와 결과 확인
 
-UI Layer는 전송 중, 결과 확인 중, 완료, 확인 필요 상태를 표시하고 업무 키를 유지합니다. Service Layer는 같은 업무의 재시도 정책, 전체 시간 한도와 결과 조회를 결정합니다. 데이터 접근 계층은 트랜잭션과 유일 제약 충돌을 처리합니다.
+### SQLite 실행 결과
 
-C# 클라이언트로 구현한다면 API 서비스를 인터페이스로 분리하고 DI로 전달합니다. UI에서 취소한 사실이 서버의 커밋까지 되돌렸다는 뜻은 아닙니다. 비동기 취소와 타임아웃은 [C# & .NET](/portal/docs/csharp/)을 참고하고, 재진입 시 같은 업무 키로 결과를 확인하는 동작을 따로 설계합니다. 앱 재시작 후에도 복구해야 한다면 키를 요청 전에 내구성 있게 보관할 필요가 있습니다.
-
-장비 명령으로 확장한다면 Device Layer가 명령 식별자와 장비 상태 조회를 캡슐화합니다. 상대 장비에 중복 제거 계약이 없으면 서버 DB의 키만으로 물리 동작을 한 번으로 제한할 수 없습니다.
-
-## 자주 발생하는 문제와 예외·로그 설계
-
-| 문제 | 검토할 해결 방향 |
-|---|---|
-| 재시도마다 새 키 생성 | 같은 업무 의도에 대한 키를 보존합니다 |
-| 같은 키에 다른 입력 | 조용히 덮어쓰지 않고 충돌을 표시합니다 |
-| 다중 서버에서 중복 등록 | 프로세스 메모리의 집합 대신 공유 DB의 제약을 사용합니다 |
-| 잠금 대기와 서버 과부하 | 요청·대기·전체 재시도의 한도와 Backoff를 둡니다 |
-| 결과 기록은 있는데 접근 권한 변경 | 현재 권한으로 재검사하고 결과 노출을 제한합니다 |
-| 내부 오류가 발생한 요청 | 롤백 여부와 커밋 여부 불확실을 구분합니다 |
-
-로그에는 시도별 추적 ID, 작업 종류, 새 처리·기존 결과·내용 충돌의 판정, 소요 시간과 오류 분류를 남깁니다. 업무 키는 정책에 따라 마스킹하거나 별도 상관 ID로 바꿉니다. 인증 토큰, 개인정보가 포함된 요청 본문, 전체 응답은 기본 기록 대상에서 제외합니다. UI 취소는 정상 제어 흐름으로 구분하고, 결과 확인 실패는 운영자가 추적할 수 있도록 기록합니다.
-
-## 보존 기간과 외부 시스템의 한계
-
-키 기록을 삭제한 뒤 늦게 도착한 재요청은 새 업무로 실행될 수 있습니다. 보존 기간은 최대 재시도 기간, 오프라인 보관 기간, 업무 결과의 수명과 함께 정합니다. 기간이 지난 요청을 자동 재처리할지, 장기 보존 업무 ID로 확인할지 계약에 포함합니다. 오래된 결과 재생 시 응답 형식의 버전 호환성도 검토합니다.
-
-외부 API마다 계약은 다릅니다. 예를 들어 [Stripe API v1의 공식 멱등성 문서](https://docs.stripe.com/api/idempotent_requests)는 실행이 시작된 요청 결과와 오류 응답의 재사용, 매개변수 비교, 키 삭제 후 재사용 규칙을 설명합니다. 이 정책을 다른 API나 Stripe API v2에 그대로 적용하지 않고 해당 버전의 문서를 확인해야 합니다.
-
-DB 커밋과 외부 메시지 송신을 하나의 로컬 트랜잭션으로 묶을 수는 없습니다. Outbox로 발행할 사실을 업무와 함께 저장하더라도 발행 재시도에서 메시지가 중복될 수 있어 수신 측 중복 제거를 함께 검토합니다. 이 문서는 분산된 모든 효과의 exactly-once 실행을 보장하는 구현이 아닙니다.
-
-## 테스트와 검증 방법
 
 저장소에서 다음 명령으로 [예제 테스트](https://github.com/EvanHan-dev/EvanHan-dev.github.io/blob/main/examples/idempotency-sqlite/test_idempotency.py)를 실행합니다. 각 테스트는 임시 파일 DB를 만들고 종료 후 정리합니다.
 
@@ -161,23 +318,57 @@ Python 3.12.10 / SQLite 3.49.1에서 다음 8개 테스트가 통과했습니다
 | 다른 연결이 쓰기 잠금을 보유 | SQLITE_BUSY, 작업과 키 모두 0개 |
 | 빈 값·공백·길이 초과·잘못된 타입 | 입력 거절, 저장 0개 |
 
-응답 유실은 반환값 폐기로 모사한 결과이며 HTTP 연결을 실제로 끊은 실험은 아닙니다. 아래 항목은 추가 검증 계획입니다.
+응답 유실은 반환값 폐기로 모사한 결과이며 HTTP 연결을 실제로 끊은 실험은 아닙니다.
 
-| 조건 | 확인할 결과 |
+이 SQLite 샘플에는 HTTP 인증·응답 코드, 로그 저장, 키 만료 정책과 자동 재시도가 없습니다. 실제 HTTP 연결 종료, 프로세스 강제 종료, 전원 장애는 미검증입니다. SQLite 실험 결과는 위 SQL Server 프로시저나 C# 예제의 실행 검증을 의미하지 않습니다.
+
+Python 트랜잭션 제어와 연결 수명은 [sqlite3 공식 문서](https://docs.python.org/3.12/library/sqlite3.html#transaction-control)를 함께 확인합니다. 전체 소스는 `closing()`으로 연결을 닫습니다. 단일 쓰기 트랜잭션으로 검증한 결과를 다중 서버의 처리량이나 다른 DB 엔진의 동시성 보장으로 확대하지 않습니다.
+
+## 키 보존 기간과 외부 시스템
+
+키 기록을 삭제한 뒤 늦게 도착한 동일 요청은 새로운 업무로 처리될 수 있습니다. 최대 재시도 기간과 오프라인 복구 정책을 고려해 보존 기간을 정해야 합니다. 위 단일 테이블 예제는 원본 업무 행과 키를 유지하는 동안만 중복을 방지합니다.
+
+외부 API의 키 처리 정책은 서비스마다 다릅니다. 예를 들어 [Stripe API v1](https://docs.stripe.com/api/idempotent_requests)은 요청 결과의 재사용, 매개변수 비교 및 키 보존에 관한 별도의 계약을 제공합니다.
+
+장비 명령이나 외부 메시지 송신은 로컬 DB 트랜잭션에 포함되지 않습니다. Transactional Outbox로 발행할 내용을 업무와 함께 기록할 수 있지만, 메시지 재전송에 대비한 수신 측 중복 제거는 별도로 필요합니다.
+
+## 검증 방법
+
+같은 테스트 사용자와 키를 사용해 프로시저를 두 번 호출합니다.
+
+```sql
+DECLARE @User uniqueidentifier = NEWID();
+DECLARE @Key uniqueidentifier = NEWID();
+
+EXEC dbo.RegisterDemoJob @User, @Key, 10;
+EXEC dbo.RegisterDemoJob @User, @Key, 10;
+
+SELECT COUNT(*) AS JobCount
+FROM dbo.DemoJobs
+WHERE PrincipalId = @User AND RequestKey = @Key;
+
+-- 예상: JobId는 동일, Replayed는 0 → 1, JobCount = 1
+-- 다음 호출은 오류 50002를 발생시켜야 합니다.
+EXEC dbo.RegisterDemoJob @User, @Key, 20;
+```
+
+실제 검증에서는 DB 연결 두 개 이상을 사용하여 동일 키의 동시 요청도 확인합니다.
+
+| 테스트 조건 | 예상 결과 |
 |---|---|
-| 커밋 전 프로세스 종료 | 키와 업무 모두 롤백, 재요청으로 1개 생성 |
-| 실제 HTTP 응답 연결 종료 | 같은 키로 기존 작업 확인, 중복 0개 |
-| 커밋 결과 확인 중 DB 단절 | 결과 불확실 유지, 새 키로 자동 실행하지 않음 |
-| 잠금 대기 한도·취소 | 자원 해제, 서버 처리 완료 여부 별도 확인 |
-| 보존 기간 이후 늦은 요청 | 정한 만료 계약대로 처리 |
+| 동일 키·동일 입력 순차 요청 | 작업 1건, 동일 Job ID |
+| 동일 키·동일 입력 동시 요청 | 작업 1건 또는 제한 시간 내 재확인 |
+| 동일 키·다른 입력 | 충돌, 기존 작업 변경 없음 |
+| 다른 사용자·동일 키 | 인증 범위별 분리 |
+| 커밋 전 장애 | 롤백 후 재요청으로 등록 가능 |
+| 커밋 후 응답 유실 | 기존 작업 ID 반환 |
+| 취소·DB 단절 | 결과 불확실 상태 유지, 기존 키로 확인 |
 
-이 샘플에는 HTTP 인증·응답 코드, 로그 저장, 키 만료 정책과 자동 재시도가 없습니다. SQLite의 단일 쓰기 트랜잭션은 학습 범위를 단순하게 만들지만 대량 병렬 쓰기 처리량의 근거가 되지는 않습니다. 대상 DB를 바꾸면 유일 제약 충돌과 잠금·격리 동작부터 다시 검증해야 합니다.
+위 표와 SQL 주석은 예상 결과이며 실제 수행한 테스트 결과가 아닙니다. 운영에서는 DB의 행 수, 요청별 추적 ID, 오류 번호, 소요 시간을 함께 확인하고 인증 토큰이나 민감한 요청 원문은 로그에 남기지 않습니다.
 
-구현 시 Python의 트랜잭션 제어와 연결 수명은 [sqlite3 공식 문서](https://docs.python.org/3.12/library/sqlite3.html#transaction-control)를 함께 확인합니다. 커넥션의 컨텍스트 관리와 연결 종료는 구분되므로 전체 예제는 `closing()`으로 연결을 닫습니다.
+## 관련 기술
 
-## 관련 학습과 기술 기록
-
-- Blog: [API 재시도 시 중복 요청 방지하기](/blog/retrying-without-duplicates/) — 설계 선택과 SQLite 검증 결과
-- Docs: [REST API](/portal/docs/network-rest/) → [통신 장애 대응](/portal/docs/network-recovery/) → 이 문서
-- Docs: [트랜잭션](/portal/docs/database-transaction/) · [동시성 제어](/portal/docs/database-concurrency/) · [상태 머신](/portal/docs/design-state-machine/)
-- Learn: [Network communication & integration](/portal/learn/#path-4)
+- Blog: [API 재시도 시 중복 요청 방지하기](/blog/retrying-without-duplicates/)
+- [REST API](/portal/docs/network-rest/) · [통신 장애 대응](/portal/docs/network-recovery/)
+- [Transaction](/portal/docs/database-transaction/) · [동시성 제어](/portal/docs/database-concurrency/) · [Dapper](/portal/docs/database-dapper/)
+- [Network communication & integration](/portal/learn/#path-4)

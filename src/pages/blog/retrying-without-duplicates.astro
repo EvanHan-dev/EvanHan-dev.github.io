@@ -1,56 +1,101 @@
 ---
 import Portal from '../../layouts/Portal.astro';
 import ContentDates from '../../components/ContentDates.astro';
+const title='API 재시도 시 중복 요청 방지하기';
 ---
-<Portal title="API 재시도 시 중복 요청 방지하기 | EVAN DEVELOPERS" description="Idempotency Key와 DB 트랜잭션으로 중복 등록을 막고 SQLite 예제로 검증합니다.">
-<article class="article" lang="ko">
+<Portal title={title+' | EVAN DEVELOPERS'} description="HTTP Timeout으로 응답이 유실되는 상황에서 Idempotency Key를 활용해 중복 등록을 방지하는 방법">
+<article class="article retry-article" lang="ko">
   <a class="back" href="/portal/blog/">← Engineering blog</a>
-  <div class="eyebrow">NETWORK / RELIABILITY</div>
-  <h1>API 재시도 시 중복 요청 방지하기</h1>
-  <ContentDates sourcePath="src/pages/blog/retrying-without-duplicates.astro"/>
-  <p>작업 등록 API가 타임아웃되면 같은 요청을 다시 보내도 될까요? 서버가 아직 처리하지 않았다면 재시도가 필요하지만, 저장을 마친 뒤 응답만 유실되었다면 중복 등록이 발생할 수 있습니다. 가상의 작업 등록 기능을 예로 들어, Idempotency Key와 DB 트랜잭션으로 이 경계를 다루겠습니다.</p>
+  <header class="retry-heading">
+    <div class="eyebrow">NETWORK / RELIABILITY</div>
+    <h1>{title}</h1>
+    <p class="retry-description">HTTP Timeout 이후의 처리 상태와 Idempotency Key</p>
+    <ContentDates sourcePath="src/pages/blog/retrying-without-duplicates.astro"/>
+  </header>
+  <p>API를 호출하다 보면 연결이 끊기거나 응답이 늦어져 Timeout이 발생하는 경우가 있습니다. 조회 요청은 다시 보내는 것으로 해결할 수 있는 경우가 많지만, 데이터를 등록하거나 변경하는 요청은 조금 다르게 접근해야 합니다.</p>
+  <p>서버에서 이미 저장을 완료했고 응답만 유실되었다면, 같은 요청을 다시 보내는 과정에서 데이터가 중복으로 등록될 수 있기 때문입니다.</p>
 
-  <h2>타임아웃은 실패 확정이 아닙니다</h2>
-  <p>서버가 작업을 DB에 저장하고 응답을 보내는 순간 연결이 끊겼다고 가정해 보겠습니다. 클라이언트에는 타임아웃이 보이지만 서버에는 작업이 존재합니다. 새로운 요청으로 다시 등록하면 두 작업이 생길 수 있습니다. 반대로 요청 자체가 도착하지 않았다면 재시도가 필요합니다. 클라이언트가 본 증상만으로 두 경우를 구분하기 어렵습니다.</p>
-  <p>버튼을 비활성화하면 한 화면에서의 연타는 줄일 수 있습니다. 그러나 앱 재시작, 여러 탭, 프록시나 클라이언트의 재전송까지 해결하지는 못합니다. 따라서 화면 제어와 서버의 중복 방지를 함께 검토해야 합니다.</p>
+  <h2>HTTP Timeout과 중복 등록</h2>
+  <p>간단한 작업 등록 API를 예로 들어보겠습니다. Client가 POST 요청을 전송하고, Server는 DB에 작업을 저장합니다. 이때 DB의 Commit은 성공했지만 응답이 전달되지 않았다고 가정합니다.</p>
+  <figure class="retry-figure">
+    <svg viewBox="0 0 340 216" role="img" aria-labelledby="retry-title-1 retry-desc-1">
+      <title id="retry-title-1">응답 유실 후 중복 등록</title>
+      <desc id="retry-desc-1">첫 요청이 저장된 뒤 응답이 유실됩니다. 새로운 요청으로 재시도하면 중복 방지가 없는 서버에서 작업이 두 건 생성됩니다.</desc>
+      <defs><marker id="retry-arrow-1" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="currentColor"/></marker></defs>
+      <g class="sequence-node"><rect x="6" y="8" width="86" height="30" rx="5"/><rect x="127" y="8" width="86" height="30" rx="5"/><rect x="248" y="8" width="86" height="30" rx="5"/></g>
+      <g class="sequence-title"><text x="49" y="27">Client</text><text x="170" y="27">Server</text><text x="291" y="27">Database</text></g>
+      <path class="sequence-lanes" d="M49 38V192M170 38V192M291 38V192"/>
+      <g class="sequence-lines" marker-end="url(#retry-arrow-1)"><path d="M49 65H170"/><path d="M170 91H291"/><path d="M49 148H170"/><path d="M170 175H291"/></g>
+      <g class="sequence-label"><text x="110" y="59">POST /jobs</text><text x="230" y="85">INSERT</text><text x="110" y="142">새 요청으로 재시도</text><text x="230" y="169">INSERT</text></g>
+      <path class="sequence-failure" d="M170 116H76M72 112l8 8m-8 0 8-8"/>
+      <text class="sequence-error" x="122" y="110">응답 유실</text>
+      <text class="sequence-count" x="291" y="110">1건</text><text class="sequence-count" x="291" y="205">2건</text>
+      <text class="sequence-error" x="49" y="132">Timeout</text>
+    </svg>
+    <figcaption>중복 방지가 없는 가상 API에서 발생할 수 있는 흐름</figcaption>
+  </figure>
+  <p>Client에서 확인한 것은 응답을 받지 못했다는 사실뿐입니다. 서버에서 요청이 실행되지 않았는지, 이미 처리되었는지는 알 수 없습니다. 버튼의 중복 클릭을 막는 것만으로는 앱 재시작이나 네트워크 재전송까지 처리하기 어렵습니다.</p>
 
-  <h2>멱등성과 동일한 응답을 구분하기</h2>
-  <p><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">HTTP Semantics의 멱등성 정의</a>는 반복 요청의 의도된 효과를 기준으로 합니다. 응답 본문이나 상태 코드가 매번 같아야 한다는 뜻은 아닙니다. POST에 키를 붙였다고 모든 서버가 자동으로 멱등성을 제공하는 것도 아닙니다. 서버가 그 키를 어떻게 저장하고 판정하는지 계약이 필요합니다.</p>
-  <p>재전송할 때는 같은 업무 식별자를 유지합니다. 개별 통신 시도의 추적 ID는 바뀔 수 있지만, 같은 작업 등록의 키는 유지합니다. 새로운 작업을 만들겠다는 사용자 의도라면 새로운 키를 사용합니다.</p>
+  <h2>Idempotency Key를 활용한 재시도</h2>
+  <p>같은 작업을 재시도할 때는 새로운 요청 ID를 만드는 대신, 처음 생성한 업무 식별자를 유지하는 방법을 사용할 수 있습니다. 이 식별자를 Idempotency Key라고 부릅니다.</p>
+  <p>서버는 해당 키의 처리 기록을 확인하고, 처음 받은 요청이라면 작업을 등록합니다. 이미 처리된 요청이라면 다시 등록하지 않고 기존 결과를 반환합니다. 같은 키를 다른 요청 내용으로 재사용한 경우에는 충돌로 처리합니다.</p>
+  <figure class="retry-figure">
+    <svg viewBox="0 0 340 246" role="img" aria-labelledby="retry-title-2 retry-desc-2">
+      <title id="retry-title-2">동일한 키로 재시도</title><desc id="retry-desc-2">서버가 키와 작업을 함께 저장한 뒤 응답이 유실되더라도, 같은 키로 재시도하면 기존 작업 ID를 반환하여 작업 한 건을 유지합니다.</desc>
+      <defs><marker id="retry-arrow-2" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="currentColor"/></marker></defs>
+      <g class="sequence-node"><rect x="6" y="8" width="86" height="30" rx="5"/><rect x="127" y="8" width="86" height="30" rx="5"/><rect x="248" y="8" width="86" height="30" rx="5"/></g>
+      <g class="sequence-title"><text x="49" y="27">Client</text><text x="170" y="27">Server</text><text x="291" y="27">Database</text></g>
+      <path class="sequence-lanes" d="M49 38V222M170 38V222M291 38V222"/>
+      <g class="sequence-lines" marker-end="url(#retry-arrow-2)"><path d="M49 65H170"/><path d="M170 91H291"/><path d="M49 148H170"/><path d="M170 175H291"/><path d="M291 193H170"/><path d="M170 221H49"/></g>
+      <g class="sequence-label"><text x="110" y="59">POST · Key A</text><text x="230" y="85">Key + 작업 저장</text><text x="110" y="142">재시도 · Key A</text><text x="230" y="169">Key A 조회</text><text x="230" y="187">기존 ID</text><text x="110" y="215">기존 결과 반환</text></g>
+      <path class="sequence-failure" d="M170 116H76M72 112l8 8m-8 0 8-8"/>
+      <text class="sequence-error" x="122" y="110">응답 유실</text><text class="sequence-error" x="49" y="132">Timeout</text>
+      <text class="sequence-count" x="291" y="110">1건</text><text class="sequence-count" x="291" y="239">1건 유지</text>
+    </svg>
+    <figcaption>서버가 키와 작업을 원자적으로 저장하고 중복 요청을 판별하는 경우</figcaption>
+  </figure>
+  <p>여기서 중요한 부분은 키를 전달하는 것 자체가 아니라 서버가 키를 처리하는 방식입니다. DB에 유일 제약을 설정하고 작업 등록과 키 기록을 같은 트랜잭션으로 처리해야 동시 요청에도 중복을 방지할 수 있습니다. 구현 예제는 <a href="/portal/docs/network-idempotency/">Idempotency Key와 멱등성</a>에 정리했습니다.</p>
 
-  <h2>어떤 해결 방향을 선택할까?</h2>
-  <ul>
-    <li>부작용 없는 조회라면 제한된 재시도와 Backoff부터 검토합니다. 조회도 서버 부하는 늘릴 수 있습니다.</li>
-    <li>등록 요청이라면 키, 요청 내용, 업무 결과를 서버에서 함께 관리하는 계약을 검토합니다.</li>
-    <li>상대 시스템이 키나 상태 조회를 지원하지 않는다면 자동 재전송을 보류하고 확인 절차를 제공합니다.</li>
-  </ul>
-  <p>이 예제에서는 같은 키·같은 내용이면 기존 작업 ID를 돌려주고, 같은 키·다른 내용이면 충돌로 처리합니다. 내용을 조용히 덮어쓰면 클라이언트가 키를 잘못 재사용한 문제를 숨기게 됩니다. 외부 API를 사용할 때는 해당 서비스의 공식 계약을 확인해야 합니다.</p>
+  <h2>재시도 정책을 설계할 때 고려할 점</h2>
+  <p>조회 요청과 등록 요청에 동일한 Retry Policy를 적용하지 않는 것이 좋다고 생각합니다. 조회는 제한된 횟수와 Backoff를 적용할 수 있지만, 등록 요청은 동일한 업무를 식별할 수 있고 서버에서 중복 처리 계약을 지원하는지 먼저 확인해야 합니다.</p>
+  <p>장비 제어처럼 DB 외부의 동작이 포함된다면 서버의 키만으로 실제 장비 동작을 한 번으로 제한할 수는 없습니다. 상대 시스템의 처리 상태를 확인할 수 없는 경우에는 자동 재전송보다 결과 확인 절차가 필요합니다.</p>
+  <p>테스트에서는 저장 직후의 응답 유실, 동시에 들어오는 동일 요청, 같은 키에 다른 내용이 전달되는 경우를 재현할 수 있습니다. HTTP 응답뿐 아니라 DB에 생성된 작업의 개수도 함께 확인해야 합니다.</p>
+  <p>Timeout을 곧바로 작업 실패로 취급하기보다는, 처리 결과를 알 수 없는 상태로 구분하는 것이 재시도 정책을 설계하는 출발점이라고 생각합니다.</p>
 
-  <h2>적용 예제: 하나의 DB 안에서 경계를 좁히기</h2>
-  <p>Python 표준 라이브러리의 sqlite3로 동작을 확인할 수 있는 <a href="/portal/docs/network-idempotency/#sqlite로-구현하기">실행 예제</a>를 만들었습니다. 별도 서버나 패키지 없이 임시 DB에 작업과 키 기록을 저장합니다. 저장 알고리즘에 집중하기 위해 HTTP 엔드포인트와 UI는 포함하지 않았습니다.</p>
-  <ol>
-    <li>인증과 입력 검증을 마치고, 인증 주체·작업 종류·키로 범위를 정합니다.</li>
-    <li>BEGIN IMMEDIATE로 쓰기 트랜잭션을 시작하고 기존 키를 확인합니다.</li>
-    <li>새 키라면 작업과 요청 내용·작업 ID를 같은 트랜잭션에 저장하고 커밋합니다.</li>
-    <li>응답이 유실되면 같은 키로 다시 요청하고, 저장된 결과를 확인합니다.</li>
-  </ol>
-  <p>여기서 먼저 SELECT해도 되는 이유는 조회 전에 SQLite의 쓰기 트랜잭션을 확보했기 때문입니다. SQLite는 동시에 하나의 쓰기 트랜잭션만 허용합니다. 일반 DB에서 잠금 없이 SELECT와 INSERT를 순서대로 실행하는 방식과는 구분해야 합니다. 복합 기본 키도 중복 기록을 막는 제약으로 유지합니다.</p>
-  <p>키와 작업을 따로 커밋하면 한쪽만 저장된 상태가 남을 수 있습니다. 둘을 같은 트랜잭션에 넣고, 두 번째 INSERT가 실패했을 때 첫 번째 INSERT까지 롤백되는지 테스트했습니다. 단순한 구조로 원자성을 확인할 수 있다는 점에서 SQLite를 선택했으며, 다중 서버의 고빈도 쓰기에는 별도의 저장소와 동시성 설계가 필요합니다.</p>
+  <h2>SQLite로 확인한 중복 등록과 롤백</h2>
+  <p>동시 요청과 저장 중 오류를 직접 확인할 수 있도록 <a href="/portal/docs/network-idempotency/#sqlite로-구현하기">Python·SQLite 실행 예제</a>를 추가했습니다. 별도 서버나 패키지 없이 파일 DB에서 키 기록과 작업을 같은 트랜잭션에 저장합니다. 조회 전에 BEGIN IMMEDIATE로 쓰기 트랜잭션을 확보하므로, 잠금 없이 SELECT 후 INSERT하는 방식과 구분해야 합니다.</p>
+  <p>Python 3.12.10 / SQLite 3.49.1에서 테스트 8개가 통과했습니다. 독립 연결 두 개의 동일 키 호출은 같은 작업 ID와 작업 한 건을 반환했습니다. 키 기록 INSERT에 오류를 주입했을 때는 앞선 작업 INSERT까지 롤백되었습니다. 내용 충돌, 사용자 범위, 새 키, 잠금 한도와 잘못된 입력도 확인했습니다.</p>
+  <p>응답 유실은 커밋 후 함수 반환값을 버리는 방식으로 모사했습니다. 실제 HTTP 연결 종료·프로세스 강제 종료·전원 장애와 SQL Server 예제 실행은 미검증입니다. SQLite 결과는 단일 로컬 DB의 저장 알고리즘에 한정합니다.</p>
 
-  <h2>같은 요청을 다시 보냈을 때 확인한 결과</h2>
-  <p>Python 3.12.10과 SQLite 3.49.1에서 파일 DB를 사용하는 테스트 8개를 실행했습니다. 같은 키의 반복 호출과 서로 다른 두 연결의 동시 호출은 작업 한 개와 동일한 작업 ID를 반환했습니다. 같은 키의 입력 변경은 충돌로 거절했고, 사용자 범위나 키가 다르면 별개의 작업을 만들었습니다.</p>
-  <p>키 기록을 저장하는 INSERT에 오류를 주입했을 때 작업과 키 기록은 모두 0개였습니다. 다른 연결이 쓰기 트랜잭션을 잡고 있는 경우에는 정해진 대기 한도 이후 SQLITE_BUSY가 발생했고, 부분 저장은 없었습니다. 이 결과를 전체 서비스의 장애 복구 보장으로 확대하지는 않습니다.</p>
-  <p>응답 유실은 커밋 이후 함수 반환값을 버리고 다시 호출하는 방식으로 모사했습니다. 실제 HTTP 연결 종료, 프로세스 강제 종료, 전원 장애는 검증하지 않았습니다. 대상 서버에 적용할 때는 이 경계들을 추가로 확인해야 합니다.</p>
-
-  <h2>다시 보내는 코드보다 먼저 정할 것</h2>
-  <p>재시도 정책에는 횟수와 지연 시간 외에도 업무 키의 수명, 요청 내용 비교, 결과 확인 절차가 필요합니다. 타임아웃을 곧바로 실패로 표시하기보다 결과 확인 중인 상태를 둘 수 있습니다. 키 기록을 삭제한 뒤 재요청을 받으면 새 업무로 실행될 수 있으므로 보존 기간도 계약의 일부입니다.</p>
-  <p>이 예제의 보장 범위는 하나의 SQLite DB 안에서 이루어지는 등록입니다. DB 밖의 메시지 발행이나 장비 동작까지 같은 트랜잭션으로 되돌릴 수는 없습니다. 외부 효과가 포함된다면 Outbox와 수신 측 중복 제거, 상대 시스템의 결과 조회 기능을 함께 검토해야 합니다.</p>
-
-  <h2>관련 기술과 다음 학습</h2>
-  <ul>
-    <li>Docs: <a href="/portal/docs/network-rest/">REST API</a> → <a href="/portal/docs/network-recovery/">통신 장애 대응</a> → <a href="/portal/docs/network-idempotency/">멱등성</a></li>
-    <li>Docs: <a href="/portal/docs/database-transaction/">트랜잭션</a> · <a href="/portal/docs/database-concurrency/">동시성 제어</a></li>
-    <li>Learn: <a href="/portal/learn/#path-4">Network communication &amp; integration</a></li>
-  </ul>
+  <section class="retry-related" aria-labelledby="retry-related-title">
+    <h2 id="retry-related-title">관련 기술</h2>
+    <ul>
+      <li><a href="/portal/docs/network-idempotency/">Idempotency Key와 멱등성</a></li>
+      <li><a href="/portal/docs/network-rest/">REST API</a> · <a href="/portal/docs/network-recovery/">통신 장애 대응</a></li>
+      <li><a href="/portal/docs/database-transaction/">Database Transaction</a> · <a href="/portal/docs/database-concurrency/">동시성 제어</a></li>
+    </ul>
+  </section>
 </article>
 </Portal>
+<style>
+.retry-article{font-family:'Noto Sans KR','Manrope','Malgun Gothic',system-ui,sans-serif;max-width:760px}
+.retry-heading{border-bottom:1px solid var(--line);margin-bottom:24px;padding-bottom:20px}
+.retry-heading h1{font-size:clamp(27px,3.5vw,38px);line-height:1.4;letter-spacing:-.018em;margin:12px 0}
+.retry-heading .retry-description{font-size:15px;color:var(--muted);margin-bottom:10px}
+.retry-article p,.retry-article li{font-size:15.5px;line-height:1.9;letter-spacing:.012em;word-spacing:.06em}
+.retry-article h2{font-size:22px;line-height:1.5;letter-spacing:-.008em;margin:32px 0 14px}
+.retry-figure{margin:22px 0 28px;padding:14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.retry-figure svg{display:block;width:100%;max-width:520px;height:auto;margin:auto;color:var(--fg);font-family:var(--sans)}
+.sequence-node{fill:var(--surface);stroke:var(--line)}
+.sequence-title,.sequence-label,.sequence-count,.sequence-error{text-anchor:middle;fill:currentColor;font-size:10px}
+.sequence-title{font-size:11px;font-weight:700}
+.sequence-lanes{stroke:var(--line);stroke-dasharray:4 4;fill:none}
+.sequence-lines{stroke:currentColor;stroke-width:1.2;fill:none}
+.sequence-failure{stroke:#b88176;stroke-width:1.4;stroke-dasharray:3 2;fill:none}
+.sequence-error{fill:var(--teal);font-weight:650}
+.sequence-count{fill:var(--accent);font-weight:700}
+.retry-figure figcaption{text-align:center;font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+.retry-related{margin-top:32px;padding-top:4px;border-top:1px solid var(--line)}
+.retry-related ul{padding-left:1.4em}
+@media(max-width:520px){.retry-article h2{font-size:20px}.retry-figure{padding:8px 5px}.retry-heading .eyebrow{margin-top:22px}}
+</style>

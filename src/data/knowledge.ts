@@ -128,7 +128,7 @@ export const networkGuides = [
   },
   {
     "title": "Idempotency Key와 멱등성",
-    "description": "키 범위, SQLite 구현, 동시 요청·롤백·잠금 검증",
+    "description": "SQL Server·Dapper 구현과 SQLite 중복 요청·롤백 검증",
     "icon": "KEY",
     "tag": "Network",
     "href": "/portal/docs/network-idempotency/"

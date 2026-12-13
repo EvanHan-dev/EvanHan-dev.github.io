@@ -48,4 +48,6 @@ UDP는 연결 수립 없이 데이터그램을 전달하고 메시지 경계를 
 
 ## 관련 학습
 
+[TCP 통신에서 메시지 경계 처리하기](/blog/tcp-message-framing/)에서는 길이 헤더 선택과 EOF 처리 기준을 설명합니다. [Socket Programming의 실행 예제](/portal/docs/network-socket/#python으로-분할-읽기-검증하기)에서 임의 분할 입력과 실제 Loopback 연결을 검증할 수 있습니다.
+
 [OSI 7 Layer](/portal/docs/network-osi/) · [Socket Programming](/portal/docs/network-socket/) · [통신 장애 대응](/portal/docs/network-recovery/)

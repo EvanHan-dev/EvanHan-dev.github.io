@@ -15,6 +15,7 @@ export const topics = [
 {title:'Database & SQL',icon:'DB',description:'SQL, Dapper 및 Repository'}
 ];
 export const articles = [
+{title:'TCP 통신에서 메시지 경계 처리하기',description:'길이 헤더와 분할 읽기, EOF를 실제 코드로 검증',href:'/blog/tcp-message-framing/',tag:'Network'},
 {title:'API 재시도 시 중복 요청 방지하기',description:'HTTP Timeout 이후 Idempotency Key를 활용한 멱등성 설계',href:'/blog/retrying-without-duplicates/',tag:'Network'},
 {title:'Designing for a connection that can fail',description:'TCP/IP 연결 장애에 대한 설계 질문',href:'/blog/designing-for-connection/',tag:'Network'},
 {title:'Why separate the view from the work?',description:'WPF와 MVVM 소개',href:'/blog/wpf-mvvm/',tag:'WPF'},

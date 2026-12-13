@@ -100,7 +100,7 @@ export const networkGuides = [
   },
   {
     "title": "Socket Programming — 송수신 기능 분리",
-    "description": "C# 로컬 Echo 서버와 Client, 프레임 송수신",
+    "description": "C# Echo와 Python 길이 프레임, 분할 읽기·EOF 검증",
     "icon": "C#",
     "tag": "Network",
     "href": "/portal/docs/network-socket/"

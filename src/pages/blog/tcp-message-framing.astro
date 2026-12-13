@@ -1,0 +1,68 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import ContentDates from '../../components/ContentDates.astro';
+---
+<Portal title="TCP 통신에서 메시지 경계 처리하기 | EVAN DEVELOPERS" description="한 번의 recv를 한 메시지로 처리할 수 없는 이유와 길이 헤더·분할 읽기·EOF 검증을 정리합니다.">
+<article class="article" lang="ko">
+  <a class="back" href="/portal/blog/">← Engineering blog</a>
+  <div class="eyebrow">NETWORK / TCP</div>
+  <h1>TCP 통신에서 메시지 경계 처리하기</h1>
+  <ContentDates sourcePath="src/pages/blog/tcp-message-framing.astro"/>
+  <p>TCP Client에서 데이터를 한 번 읽은 뒤 곧바로 문자열이나 JSON으로 해석하면, 짧은 메시지로 테스트할 때는 정상처럼 보일 수 있습니다. 하지만 한 번의 송신과 한 번의 수신이 같은 메시지 경계를 갖는다는 보장은 없습니다. 가상의 텍스트 프로토콜을 예로 들어, 수신한 바이트를 완전한 메시지로 복원하는 기준을 정리하겠습니다.</p>
+
+  <h2>한 번 보낸 데이터가 한 번에 읽히지는 않습니다</h2>
+  <p>TCP는 순서 있는 바이트 스트림을 제공합니다. 송신 측에서 ABC와 DEF를 별도로 전송해도 수신 측에서는 A, BCDEF처럼 나뉘거나 ABCDEF를 함께 읽을 수 있습니다. 전송한 바이트 순서와 응용 프로그램의 메시지 경계는 서로 다른 문제입니다. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.7">TCP 명세</a>와 <a href="https://docs.python.org/3.12/howto/sockets.html#using-a-socket">Python Socket HOWTO</a>에서도 이 차이를 확인할 수 있습니다.</p>
+  <p>수신 버퍼를 크게 만들거나 송신 사이에 잠깐 기다리는 방식은 메시지 규칙을 대신하지 못합니다. 한 번의 recv가 요청한 크기보다 적은 바이트를 반환해도 곧바로 오류로 판단해서는 안 됩니다. 먼저 프로토콜에서 메시지의 시작과 끝을 정의해야 합니다.</p>
+
+  <h2>길이 헤더를 선택한 이유</h2>
+  <p>고정 길이는 구현이 단순하지만 메시지 크기가 다양하면 낭비가 생깁니다. 줄바꿈 같은 구분자는 텍스트에 적합하지만 본문에 구분자가 들어갈 때의 규칙이 필요합니다. 이번 예제에서는 기존 C# 문서와 같은 <strong>4바이트 Big Endian 길이 + 본문</strong> 규격을 사용합니다. 길이는 헤더를 제외한 본문의 바이트 수이며, 1~65,536바이트만 허용합니다.</p>
+  <p>문자 수를 길이로 쓰면 인코딩에 따라 실제 바이트 수와 달라질 수 있습니다. 예를 들어 UTF-8의 한글 두 글자는 이 예제에서 6바이트입니다. 문자열을 먼저 인코딩한 뒤 바이트 배열의 길이를 헤더에 기록하고, 수신 측은 본문을 모두 받은 뒤 디코딩합니다.</p>
+
+  <figure class="framing-figure">
+    <svg viewBox="0 0 360 252" role="img" aria-labelledby="framing-title framing-desc">
+      <title id="framing-title">프레임 경계와 수신 조각의 차이</title>
+      <desc id="framing-desc">길이 헤더 H1과 ABC, 길이 헤더 H2와 DEF를 전송합니다. 수신은 첫 헤더 앞 두 바이트, 헤더 뒤 두 바이트와 A, BC와 두 번째 프레임으로 나뉠 수 있습니다.</desc>
+      <g fill="var(--fg)" font-size="13" font-family="system-ui,sans-serif">
+        <text x="12" y="22">송신한 두 프레임</text>
+        <g fill="var(--surface)" stroke="var(--line)"><rect x="12" y="34" width="158" height="34" rx="4"/><rect x="190" y="34" width="158" height="34" rx="4"/></g>
+        <text x="33" y="56">H1 + ABC</text><text x="213" y="56">H2 + DEF</text>
+        <text x="12" y="96">가능한 recv 반환 예시</text>
+        <g fill="var(--surface)" stroke="var(--line)"><rect x="12" y="108" width="336" height="32" rx="4"/><rect x="12" y="148" width="336" height="32" rx="4"/><rect x="12" y="188" width="336" height="32" rx="4"/></g>
+        <text x="24" y="129">1회: H1 앞 2바이트</text>
+        <text x="24" y="169">2회: H1 뒤 2바이트 + A</text>
+        <text x="24" y="209">3회: BC + H2 + DEF</text>
+        <text x="12" y="242" fill="var(--muted)" font-size="11">H1·H2는 각각 4바이트 길이 헤더입니다.</text>
+      </g>
+    </svg>
+    <figcaption>수신 조각의 경계는 프레임 경계와 다를 수 있습니다.</figcaption>
+  </figure>
+
+  <h2>수신 코드를 두 단계로 나누기</h2>
+  <p>먼저 헤더 4바이트를 모두 읽고 길이를 해석합니다. 길이가 허용 범위인지 확인한 뒤 그만큼의 본문을 반복해서 읽습니다. 다음 프레임의 바이트까지 가져가지 않도록 recv에는 현재 필요한 남은 길이만 전달합니다. Python의 <code>struct.pack("!I", length)</code>와 <code>unpack</code>을 사용한 <a href="/portal/docs/network-socket/#python으로-분할-읽기-검증하기">실행 예제</a>를 기존 Socket 문서에 추가했습니다.</p>
+  <p>같은 원리는 .NET의 ReadExactlyAsync에도 적용됩니다. API가 반복 읽기를 맡더라도 길이 검증, 타임아웃, 연결 수명은 호출하는 쪽에서 정해야 합니다. 수신 함수는 완성된 본문 바이트를 반환하고 JSON 해석이나 업무 처리는 다음 단계에서 수행하는 편이 변경 범위를 줄이기 좋습니다.</p>
+
+  <h2>종료와 오류를 같은 결과로 처리하지 않기</h2>
+  <p>다음 헤더를 전혀 읽지 않은 상태에서 recv가 빈 바이트를 반환하면 상대의 송신 종료로 처리할 수 있습니다. 그러나 헤더 두 바이트만 받은 뒤 종료되거나 본문이 모자란 상태라면 잘린 프레임입니다. 이 예제는 전자를 None, 후자를 TruncatedFrame으로 구분합니다. 타임아웃은 EOF로 바꾸지 않고 호출자에게 전달합니다.</p>
+  <p>프레임을 일부 소비한 뒤 오류가 났다면 같은 연결에서 헤더 읽기를 다시 시작하지 않습니다. 남아 있는 본문을 새 헤더로 해석할 수 있기 때문입니다. 예제의 오류 정책은 해당 연결을 닫는 것입니다. 재연결 후 업무 요청을 다시 보낼지는 별도의 <a href="/blog/retrying-without-duplicates/">멱등성과 재시도 정책</a>으로 판단합니다.</p>
+
+  <h2>수신 조각을 고정한 테스트와 실제 TCP 테스트</h2>
+  <p>운영체제가 수신을 어떻게 나눌지는 테스트에서 고정할 수 없습니다. 그래서 단위 테스트에서는 recv와 같은 최대 읽기 크기 계약을 지키는 가짜 수신기를 사용했습니다. 한 프레임의 모든 두 조각 분할 위치, 한 바이트씩 읽기, 두 프레임을 이어 붙인 입력에서도 본문이 정확히 복원되는지 확인했습니다.</p>
+  <p>Python 3.12.10에서 테스트 10개가 통과했습니다. 헤더·본문 중간 종료, 길이 0·상한 초과, 최대 본문, 잘못된 송신 입력, 타임아웃 전달을 포함합니다. 별도로 127.0.0.1의 임시 포트에 실제 TCP 연결을 만들고 연속된 세 메시지와 정상 송신 종료도 확인했습니다. 이 결과는 특정 recv 분할 패턴이나 실제 장비·광역망의 장애 동작을 검증한 것은 아닙니다.</p>
+
+  <h2>프레이밍 이후에 남는 설계</h2>
+  <p>길이 상한은 한 메시지의 할당 크기를 제한하지만 연결 수나 전체 처리량까지 제한하지는 않습니다. 천천히 조금씩 보내는 상대를 다루려면 프레임 전체의 시간 한도와 연결별 자원 예산도 필요합니다. 단일 recv의 대기 시간만 제한하는 것으로 충분하다고 보기는 어렵습니다.</p>
+  <p>또한 여러 작업이 같은 소켓에 헤더와 본문을 동시에 쓰면 송신 바이트가 섞일 수 있습니다. 수신 프레이밍과 함께 송신 직렬화, 취소, 종료 정책을 설계해야 합니다. 저는 이처럼 바이트 수신과 메시지 해석, 업무 완료를 분리하는 기준을 통신 코드 검토의 출발점으로 삼으려 합니다.</p>
+
+  <h2>관련 문서와 실습</h2>
+  <ul>
+    <li><a href="/portal/docs/network-tcp/">TCP/IP</a> → <a href="/portal/docs/network-socket/">Socket Programming</a> → <a href="/portal/docs/network-recovery/">통신 장애 대응</a></li>
+    <li><a href="/portal/learn/#path-4">Network communication &amp; integration</a></li>
+    <li><a href="/examples/tcp_framing.py">Python 프레임 송수신 소스</a> · <a href="https://github.com/EvanHan-dev/EvanHan-dev.github.io/tree/main/examples/tcp-framing">실행 테스트</a></li>
+  </ul>
+</article>
+</Portal>
+<style>
+.framing-figure{margin:24px 0;padding:16px 12px;border-block:1px solid var(--line)}
+.framing-figure svg{display:block;width:100%;max-width:420px;height:auto;margin:auto}
+.framing-figure figcaption{font-size:13px;line-height:1.7;color:var(--muted);text-align:center;margin-top:10px}
+</style>

@@ -42,7 +42,7 @@ try{
       await noOverflow(page,route,width);
       assert.equal(await page.locator('#portal-nav').isVisible(),width>960,route+' navigation');
     }
-    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/']){
+    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/']){
       await open(page,route);
       await noOverflow(page,route,width);
       assert.ok(await page.locator('article time[datetime]').count()>0,route+' content dates');
@@ -50,6 +50,21 @@ try{
       await noOverflow(page,route+' dark',width);
       await page.locator('#theme-toggle').click();
     }
+    await open(page,'/portal/blog/');
+    await page.locator('#blog-tag').selectOption('Network');
+    assert.equal(await page.locator('#blog-list a[href="/blog/tcp-message-framing/"]').isVisible(),true);
+    await page.locator('#blog-tag').selectOption('WPF');
+    assert.equal(await page.locator('#blog-list a[href="/blog/tcp-message-framing/"]').isVisible(),false);
+    await open(page,'/portal/search/');
+    await page.locator('#search-query').fill('EOF');
+    for(const href of ['/blog/tcp-message-framing/','/portal/docs/network-socket/']){
+      assert.equal(await page.locator('#search-results a[href="'+href+'"]').isVisible(),true,href+' EOF search');
+    }
+    const framingSource=await page.request.get(origin+'/examples/tcp_framing.py');
+    assert.equal(framingSource.status(),200);
+    assert.match(await framingSource.text(),/def read_frame\(/);
+    await open(page,'/portal/learn/');
+    assert.equal(await page.locator('#path-4 a[href="/portal/docs/network-socket/"]').count(),1);
     await open(page,'/portal/blog/');
     assert.match(await page.locator('#blog-list a[href="/blog/retrying-without-duplicates/"] h3').textContent(),/API 재시도 시 중복 요청 방지하기/);
     await open(page,'/portal/docs/network-idempotency/');

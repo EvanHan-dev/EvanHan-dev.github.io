@@ -2,7 +2,7 @@ import {readFile,readdir,stat} from 'node:fs/promises';
 import {join,resolve,relative,sep} from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve('dist');
-const required=['/','/about/','/portal/docs/','/portal/learn/','/portal/tools/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/blog/','/portal/search/',...['csharp','wpf','plc','network','architecture','database','csharp-oop','csharp-interface','csharp-generics','csharp-delegate','csharp-event','csharp-linq','design-solid','design-patterns','design-di','csharp-concurrency','design-state-machine','network-osi','network-tcp','network-socket','network-mqtt','network-rest','network-recovery','database-join','database-normalization','database-index','database-transaction','database-dapper','database-repository','database-logging','database-concurrency'].map(x=>'/portal/docs/'+x+'/')];
+const required=['/','/about/','/portal/docs/','/portal/learn/','/portal/tools/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/projects/desktop-ui-engineering/','/portal/blog/','/portal/search/',...['csharp','wpf','plc','network','architecture','database','csharp-oop','csharp-interface','csharp-generics','csharp-delegate','csharp-event','csharp-linq','design-solid','design-patterns','design-di','csharp-concurrency','design-state-machine','network-osi','network-tcp','network-socket','network-mqtt','network-rest','network-recovery','database-join','database-normalization','database-index','database-transaction','database-dapper','database-repository','database-logging','database-concurrency'].map(x=>'/portal/docs/'+x+'/')];
 async function walk(dir){const entries=await readdir(dir,{withFileTypes:true});return (await Promise.all(entries.map(e=>e.isDirectory()?walk(join(dir,e.name)):[join(dir,e.name)]))).flat()}
 async function locate(pathname){const local=resolve(root,'.'+decodeURIComponent(pathname));if(local!==root&&!local.startsWith(root+sep))throw Error('Path outside dist');for(const candidate of [local,join(local,'index.html'),local+'.html']){try{if((await stat(candidate)).isFile())return candidate}catch{}}throw Error('Missing route '+pathname)}
 for(const route of required)await locate(route);
@@ -13,6 +13,12 @@ for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-i
   if(!/<time\b[^>]*datetime="\d{4}-\d{2}-\d{2}T/.test(html))errors.push(route+' : missing recorded timestamp');
 }
 const home=await readFile(await locate('/'),'utf8');
+for(const route of ['/portal/projects/','/portal/search/']){
+  const html=await readFile(await locate(route),'utf8');
+  if(!html.includes('/portal/projects/desktop-ui-engineering/')||!html.includes('데스크톱 UI 개선 및 기능 개발'))errors.push(route+' : missing desktop UI case study');
+}
+const desktopCase=await readFile(await locate('/portal/projects/desktop-ui-engineering/'),'utf8');
+if(!desktopCase.includes('실제 실행 프로그램은 아직 구현하지 않았습니다')||!desktopCase.includes('설명용 정적 화면'))errors.push('Independent design scope missing');
 for(const [route,title] of [
   ['/blog/retrying-without-duplicates/','API 재시도 시 중복 요청 방지하기'],
   ['/portal/docs/network-idempotency/','Idempotency Key와 멱등성']
@@ -37,7 +43,7 @@ if(home.includes('data-status="available"')){
   errors.push('Activity must show unavailable, not fabricated zeros');
 }
 
-const datedPages=required.filter(route=>route.startsWith('/portal/docs/') && route!=='/portal/docs/').concat(['/portal/projects/agv-rollout/','/blog/designing-for-connection/','/blog/wpf-mvvm/','/blog/from-signals-to-context/']);
+const datedPages=required.filter(route=>route.startsWith('/portal/docs/') && route!=='/portal/docs/').concat(['/portal/projects/agv-rollout/','/portal/projects/desktop-ui-engineering/','/blog/designing-for-connection/','/blog/wpf-mvvm/','/blog/from-signals-to-context/']);
 for(const route of datedPages){
   const html=await readFile(await locate(route),'utf8');
   if(!/<time\b[^>]*datetime="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})"/.test(html))errors.push(route+' : missing recorded timestamp');

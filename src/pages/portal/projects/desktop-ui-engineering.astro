@@ -1,0 +1,107 @@
+---
+import Portal from '../../../layouts/Portal.astro';
+import ContentDates from '../../../components/ContentDates.astro';
+const title='데스크톱 UI 개선 및 기능 개발';
+---
+<Portal title={title+' | EVAN DEVELOPERS'} description="기존 UI 코드 개선, 화면 기능 개발과 유지보수 관점의 설계 사례">
+  <article class="article desktop-case" lang="ko">
+    <a class="back" href="/portal/projects/">← Projects</a>
+    <header class="desktop-heading">
+      <div class="eyebrow">CASE STUDY / 02 · SOFTWARE ENGINEERING</div>
+      <h1>{title}</h1>
+      <p class="case-subtitle">Desktop Application Development &amp; Maintainability</p>
+      <p class="case-status">진행 중 · 개인 담당 범위 중심</p>
+      <ContentDates sourcePath="src/pages/portal/projects/desktop-ui-engineering.astro"/>
+    </header>
+    <p>기존 데스크톱 애플리케이션의 UI 코드를 분석하고 미구현 기능을 정리하며, 화면 기능을 개선하는 개발에 참여하고 있습니다. 새로운 화면을 만드는 것뿐 아니라 기존 구조를 이해하고 수정 범위를 관리하는 것도 중요한 과제입니다.</p>
+    <p class="scope-note">프로젝트의 실제 업무 기능과 내부 구현은 공개하지 않습니다. 아래 문서 검사 도구는 일반적인 개발 역량을 설명하기 위해 별도로 구성한 설계 예시입니다.</p>
+
+    <h2>담당 업무</h2>
+    <div class="responsibility-list">
+      <section><h3>기존 코드 분석 및 리팩터링</h3><p>UI 관련 기존 코드를 검토하고 미구현 항목과 개선이 필요한 부분을 정리했습니다. 기존 기능을 유지하면서 수정해야 하는 범위를 파악하고 코드를 개선하는 작업을 수행했습니다.</p></section>
+      <section><h3>화면 기능 개발</h3><p>기존 프로그램의 화면과 기능을 연결하고, 추가 요구사항에 필요한 UI 개발을 진행하고 있습니다.</p></section>
+      <section><h3>요구사항과 구현 상태 관리</h3><p>구현 여부와 확인이 필요한 항목을 구분하여 작업 범위를 관리합니다. 화면 개발이 끝난 것과 연동 및 검증이 끝난 것을 같은 상태로 간주하지 않습니다.</p></section>
+    </div>
+    <p>기존 UI 개선 및 일부 화면 구현을 수행했으며, 추가 개발은 진행 중입니다. 전체 시스템의 설계와 개발, 최종 통합 시험을 개인 성과로 주장하지 않습니다.</p>
+
+    <h2>개발 역량을 설명하는 독립 설계 예시</h2>
+    <h3>Markdown 문서 검사 도구</h3>
+    <p>로컬 Markdown 문서를 읽어 제목 구조와 중복 제목, 비어 있는 링크 등을 점검하는 개인용 문서 검사 도구를 가정했습니다. 문서의 내용을 수정하거나 외부 서비스에 전송하지 않고, 검사 결과를 화면에서 확인하는 기능으로 범위를 제한합니다. 이 예시는 설계 단계이며 실제 실행 프로그램은 아직 구현하지 않았습니다.</p>
+    <div class="sample-flow" aria-label="문서 검사 도구의 개념적 데이터 흐름">
+      <section><strong>문서 선택</strong><small>로컬 .md 파일</small></section>
+      <span aria-hidden="true">→</span>
+      <section><strong>문서 검사</strong><small>텍스트 및 규칙 분석</small></section>
+      <span aria-hidden="true">→</span>
+      <section><strong>결과 확인</strong><small>행 번호와 개선 항목</small></section>
+    </div>
+    <figure class="sample-window">
+      <figcaption>화면 구성 예시 · 가상 Markdown 데이터</figcaption>
+      <div class="sample-toolbar"><strong>Document Review</strong><span>guide.md · 예시</span></div>
+      <div class="sample-body">
+        <div class="sample-source"><span class="portal-kicker">MARKDOWN</span><pre><code># Getting started
+## Setup
+## Setup
+[Reference]()</code></pre></div>
+        <div class="sample-results"><span class="portal-kicker">REVIEW RESULTS</span><div class="sample-row"><span>Line 3</span><strong>중복 제목</strong></div><div class="sample-row"><span>Line 4</span><strong>빈 링크 주소</strong></div></div>
+      </div>
+      <p class="sample-footer">2개의 개선 항목 · 설명용 정적 화면</p>
+    </figure>
+
+    <h2>구조를 어떻게 설계할 것인가</h2>
+    <p>예제의 구현 환경은 C#과 WPF, CommunityToolkit.Mvvm을 가정합니다. 문서 검사 로직을 ViewModel에서 직접 처리하지 않고 독립적인 서비스로 분리하면 화면을 실행하지 않아도 검사 규칙을 테스트할 수 있습니다.</p>
+    <div class="design-layers">
+      <section><h3>View / ViewModel</h3><p>파일 선택, 검사 진행 상태와 결과 표시</p></section>
+      <section><h3>Document Review Service</h3><p>문서 읽기 요청, 검사 규칙 실행 및 결과 조합</p></section>
+      <section><h3>File Reader / Review Rules</h3><p>로컬 파일 접근과 독립적으로 테스트 가능한 검사 규칙</p></section>
+    </div>
+    <p>큰 파일을 읽는 작업은 UI의 응답성을 유지하도록 비동기적으로 처리하고, 취소나 읽기 실패를 정상 결과와 구분합니다. 파일이 바뀌었을 때 이전 검사 결과가 늦게 도착해 현재 화면을 덮어쓰지 않도록 요청의 수명도 관리합니다.</p>
+
+    <h2>검증 계획</h2>
+    <div class="review-scroll" tabindex="0" role="region" aria-label="문서 검사 도구 검증 계획">
+      <table><thead><tr><th>조건</th><th>예상 결과</th></tr></thead><tbody>
+      <tr><td>정상 Markdown 문서</td><td>검사 결과 표시, 원본 파일 유지</td></tr>
+      <tr><td>중복 제목 및 빈 링크</td><td>문제 위치와 검사 규칙 표시</td></tr>
+      <tr><td>파일 읽기 실패</td><td>오류 상태 안내, 이전 결과와 구분</td></tr>
+      <tr><td>검사 중 취소 또는 파일 변경</td><td>중단된 요청의 결과가 새 화면을 덮어쓰지 않음</td></tr>
+      </tbody></table>
+    </div>
+    <p>검증 계획은 위 독립 예제의 목표이며, 실제 프로젝트의 시험 결과나 성능 지표가 아닙니다.</p>
+
+    <h2>개발 과정에서 중요하게 보는 것</h2>
+    <p>기존 시스템을 유지보수할 때는 기능을 추가하기 전에 변경이 미치는 영향을 이해하는 것이 중요합니다. UI와 처리 로직을 분리하고, 확인이 필요한 항목을 구체적으로 남겨야 이후의 수정과 검증이 쉬워집니다. 화면 기능을 구현하는 경험을 바탕으로 테스트 가능한 구조와 일관된 상태 관리에 대한 이해를 넓혀가고 있습니다.</p>
+    <h2>관련 기술</h2>
+    <p><a href="/portal/docs/wpf/">WPF &amp; MVVM</a> · <a href="/portal/docs/csharp/">C# 비동기 프로그래밍</a> · <a href="/portal/docs/design-di/">Dependency Injection</a> · <a href="/portal/docs/architecture/">Software Architecture</a></p>
+  </article>
+</Portal>
+<style>
+.desktop-case{max-width:760px;overflow-wrap:break-word}
+.desktop-heading{padding-bottom:18px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.desktop-heading h1{font-size:clamp(27px,4vw,39px);line-height:1.4;margin:12px 0}
+.desktop-case .case-subtitle,.desktop-case .case-status{font-size:14px;color:var(--muted);margin-bottom:10px}
+.desktop-case p,.desktop-case li{font-size:15.5px;line-height:1.9;letter-spacing:.012em;word-spacing:.06em}
+.desktop-case h2{font-size:22px;margin-top:34px}
+.desktop-case h3{font-size:17px;line-height:1.6}
+.desktop-case .scope-note{font-size:13px;color:var(--muted);border-left:2px solid var(--accent);padding-left:12px}
+.responsibility-list section,.design-layers section{border-bottom:1px solid var(--line);padding:6px 0 10px}
+.sample-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:20px 0}
+.sample-flow section{min-width:0;text-align:center;border:1px solid var(--line);padding:13px 8px;border-radius:8px}
+.sample-flow strong,.sample-flow small{display:block}
+.sample-flow strong{font-size:14px}.sample-flow small{font-size:12px;color:var(--muted);margin-top:4px}
+.sample-flow>span{color:var(--accent)}
+.sample-window{margin:22px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.sample-window figcaption{padding:10px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.sample-toolbar{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:13px}
+.sample-toolbar span{color:var(--muted)}
+.sample-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sample-body>div{min-width:0;padding:16px}
+.sample-source{border-right:1px solid var(--line)}
+.sample-source pre{font-size:12px;overflow:auto;margin:12px 0;color:var(--fg);white-space:pre}
+.sample-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:11px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.sample-row span{color:var(--muted)}
+.desktop-case .sample-footer{border-top:1px solid var(--line);font-size:12px;padding:10px 14px;margin:0;color:var(--muted)}
+.review-scroll{max-width:100%;overflow-x:auto;margin:16px 0}
+.review-scroll table{border-collapse:collapse;width:100%;min-width:440px;font-size:14px;text-align:left}
+.review-scroll th,.review-scroll td{border-bottom:1px solid var(--line);padding:12px;vertical-align:top}
+.review-scroll th{background:var(--panel)}
+@media(max-width:520px){.sample-flow{grid-template-columns:1fr}.sample-flow>span{text-align:center;transform:rotate(90deg)}.sample-body{grid-template-columns:1fr}.sample-source{border-right:0;border-bottom:1px solid var(--line)}.desktop-case h2{font-size:20px}}
+</style>

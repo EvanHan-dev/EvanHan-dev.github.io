@@ -3,3 +3,5 @@ dist/
 .astro/
 .local-config/
 __pycache__/
+**/bin/
+**/obj/

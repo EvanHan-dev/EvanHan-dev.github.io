@@ -105,4 +105,6 @@ WaitAsync가 취소된 경우에는 잠금을 획득하지 않았으므로 Relea
 
 ## 관련 학습
 
+이 문서의 `SemaphoreSlim.WaitAsync()`는 잠금 획득 대기 API이며 `Task.WaitAsync()`와는 구분합니다. 잠금 대기나 결과 대기를 취소하는 것과 실행 중인 작업에 토큰을 전달하는 책임은 다릅니다. [대기 종료와 작업 취소](/portal/docs/csharp/#waitasync의-대기-종료와-작업-취소)에서 실행 예제로 확인하고, [관련 Blog](/blog/task-waitasync-timeout/)에서 작업 소유권에 따른 선택 기준을 읽을 수 있습니다.
+
 [비동기 프로그래밍](/portal/docs/csharp/) · [컬렉션과 LINQ](/portal/docs/csharp-linq/) · [WPF & MVVM](/portal/docs/wpf/) · [의존성 주입](/portal/docs/design-di/)

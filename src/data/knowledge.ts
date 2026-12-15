@@ -202,7 +202,7 @@ export const tools = [
  {title:'SQL JOIN Explorer',description:'가상 데이터로 조인 유형, NULL, 중복 결과를 확인하는 실습',href:'/portal/tools/#join',tag:'SQL'}
 ];
 export const learningPaths = [
- {level:'01 / BEGINNER',title:'Software fundamentals',description:'객체의 책임, 타입, 데이터 처리, 이벤트와 비동기 프로그래밍을 단계별로 학습합니다.',steps:[...csharpGuides,coreGuides[0],coreGuides[5]]},
+ {level:'01 / BEGINNER',title:'Software fundamentals',description:'객체의 책임과 데이터 처리부터 비동기 대기, Task.WaitAsync와 취소까지 단계별로 학습합니다.',steps:[...csharpGuides,coreGuides[0],coreGuides[5]]},
  {level:'02 / INTERMEDIATE',title:'Desktop application development',description:'UI 상태 관리와 계층별 책임 분리',steps:[guides[1],guides[4]]},
  {level:'03 / PRACTICAL',title:'Industrial communication',description:'PLC Handshake, TCP 스트림 및 장애 대응',steps:[guides[2],guides[3],tools[4]]},
  {level:'04 / ENGINEERING',title:'Software design & reliability',description:'변경에 대응하는 구조, 의존성, 동시 실행, 상태 전이와 운영 안정성을 학습합니다.',steps:designGuides},

@@ -1,3 +1,4 @@
+import {engineeringProjects} from './engineering-projects';
 import { topics, articles } from './portal';
 const slugs = ['csharp','wpf','plc','network','architecture','database'];
 const tags = ['C#','WPF','PLC','Network','Architecture','SQL'];
@@ -224,6 +225,7 @@ export const blogEntries = articles;
 export const searchEntries = [
  {title:'About the Developer — Jiwon Han',description:'한지원 · 설비 자동화 소프트웨어 개발, 로보틱스 교육, 개발 철학 및 프로젝트 경험',href:'/about/',tag:'Profile',type:'About'},
  {title:'AGV 현장 구축 및 양산 안정화',description:'AGV 운행 구성, PLC 연계, MQTT 장애 분석, 시운전 및 양산 대응 사례',href:'/portal/projects/agv-rollout/',tag:'PLC',type:'Projects'},
+ ...engineeringProjects.map(({title,description,href,tag})=>({title,description,href,tag,type:'Projects'})),
  ...guides.map(x=>({...x,type:'Docs'})),
  ...tools.map(x=>({...x,type:'Tools'})),
  ...blogEntries.map(x=>({...x,type:'Blog'})),

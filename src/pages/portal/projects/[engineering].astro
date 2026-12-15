@@ -1,0 +1,69 @@
+---
+import Portal from '../../../layouts/Portal.astro';
+import ContentDates from '../../../components/ContentDates.astro';
+import {engineeringProjects} from '../../../data/engineering-projects';
+export function getStaticPaths(){
+  return engineeringProjects.map(project=>({params:{engineering:project.slug},props:{project}}));
+}
+const {project}=Astro.props;
+---
+<Portal title={project.title+' | EVAN DEVELOPERS'} description={project.description}>
+  <article class="article engineering-case" lang="ko">
+    <a class="back" href="/portal/projects/">← Projects</a>
+    <header class="engineering-header">
+      <div class="eyebrow">ENGINEERING PROJECT / {project.category}</div>
+      <h1>{project.title}</h1>
+      <p class="engineering-subtitle">{project.subtitle}</p>
+      <p class="engineering-status">{project.status}</p>
+      <ContentDates sourcePath="src/data/engineering-projects.ts"/>
+      <p>{project.intro}</p>
+      <div class="engineering-tags" aria-label="사용 기술">{project.stack.map(tech=><span>{tech}</span>)}</div>
+    </header>
+    <nav class="engineering-nav" aria-label="프로젝트 목차"><a href="#features">구현 범위</a><a href="#architecture">설계</a><a href="#verification">검증 결과</a><a href="#scope">남은 범위</a></nav>
+    <section id="features"><h2>1차 구현 범위</h2>
+      {project.features.map(([name,description])=><div class="engineering-feature"><h3>{name}</h3><p>{description}</p></div>)}
+    </section>
+    <section id="architecture"><h2>시스템 설계</h2>
+      <p class="engineering-small">아래는 개발 도구의 기능별 책임을 일반화한 개념도입니다. 실제 설비 구성이나 내부 동작을 나타내지 않습니다.</p>
+      <div class="engineering-layers">{project.architecture.map(([name,description],i)=><div class="engineering-layer"><span class="layer-number">0{i+1}</span><div><h3>{name}</h3><p>{description}</p></div></div>)}</div>
+      <h3>주요 설계 판단</h3>
+      {project.decisions.map(([name,description])=><div class="engineering-feature"><h3>{name}</h3><p>{description}</p></div>)}
+    </section>
+    <section id="verification"><h2>검증 결과</h2>
+      <p class="engineering-small">2026년 12월 15일 기준 개발 저장소의 검증 기록을 요약했습니다.</p>
+      <div class="engineering-table" tabindex="0" role="region" aria-label="검증 결과">
+        <table><thead><tr><th scope="col">검증 항목</th><th scope="col">결과</th><th scope="col">기록일</th></tr></thead>
+          <tbody>{project.evidence.map(([name,result,date])=><tr><td>{name}</td><td>{result}</td><td>{date}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+    <section id="scope"><h2>현재 범위와 남은 검증</h2><p>{project.limits}</p>
+      <p class="engineering-small">{project.note}</p>
+    </section>
+    <section><h2>관련 기술 문서</h2><ul>{project.related.map(item=><li><a href={item.href}>{item.title}</a></li>)}</ul></section>
+  </article>
+</Portal>
+<style>
+.engineering-case{max-width:800px;overflow-wrap:break-word}
+.engineering-header{border-bottom:1px solid var(--line);padding-bottom:20px}
+.engineering-header h1{font-size:clamp(28px,4vw,42px);line-height:1.35;margin:14px 0}
+.engineering-case p,.engineering-case li{font-size:15.5px;line-height:1.9;letter-spacing:.012em;word-spacing:.05em}
+.engineering-header .engineering-subtitle,.engineering-header .engineering-status{font-size:14px;color:var(--muted)}
+.engineering-tags,.engineering-nav{display:flex;gap:8px;flex-wrap:wrap}
+.engineering-tags span{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:4px}
+.engineering-nav{margin:18px 0 0;gap:14px;font-size:13px}
+.engineering-case h2{font-size:23px;margin-top:34px}
+.engineering-case h3{font-size:17px;line-height:1.6}
+.engineering-feature{border-bottom:1px solid var(--line);padding:5px 0 10px}
+.engineering-layers{display:grid;gap:10px;margin:18px 0 24px}
+.engineering-layer{display:flex;gap:16px;border:1px solid var(--line);border-radius:8px;padding:12px 15px;align-items:flex-start;min-width:0}
+.engineering-layer>div{min-width:0}
+.engineering-layer h3,.engineering-layer p{margin:0}
+.layer-number{font-size:13px;color:var(--accent);padding-top:4px}
+.engineering-case .engineering-small{font-size:13px;color:var(--muted)}
+.engineering-table{overflow:auto;max-width:100%;margin:16px 0}
+.engineering-table table{border-collapse:collapse;width:100%;min-width:530px;text-align:left;font-size:14px}
+.engineering-table th,.engineering-table td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.engineering-table th{background:var(--panel)}
+@media(max-width:520px){.engineering-case h2{font-size:20px}.engineering-nav{gap:10px}.engineering-layer{padding:10px;gap:10px}}
+</style>

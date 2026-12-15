@@ -7,7 +7,7 @@ export const resources = [
 {slug:'blog',title:'Engineering blog',icon:'✎',description:'기술 연구와 개발 기록'}
 ];
 export const topics = [
-{title:'C# & .NET',icon:'C#',description:'객체지향, 비동기 프로그래밍 및 .NET'},
+{title:'C# & .NET',icon:'C#',description:'객체지향, 비동기 처리, WaitAsync와 취소'},
 {title:'WPF & MVVM',icon:'UI',description:'UI 설계, 바인딩 및 스레드 관리'},
 {title:'PLC Integration',icon:'IO',description:'PLC 통신 및 Handshake'},
 {title:'Network & Protocols',icon:'TCP',description:'TCP/IP, MQTT, HSMS'},
@@ -15,6 +15,7 @@ export const topics = [
 {title:'Database & SQL',icon:'DB',description:'SQL, Dapper 및 Repository'}
 ];
 export const articles = [
+{title:'Task.WaitAsync 타임아웃이 작업을 중단하지 않는 이유',description:'C#의 대기 종료와 협력적 취소를 실행 예제로 구분',href:'/blog/task-waitasync-timeout/',tag:'C#'},
 {title:'TCP 통신에서 메시지 경계 처리하기',description:'길이 헤더와 분할 읽기, EOF를 실제 코드로 검증',href:'/blog/tcp-message-framing/',tag:'Network'},
 {title:'API 재시도 시 중복 요청 방지하기',description:'HTTP Timeout 이후 Idempotency Key를 활용한 멱등성 설계',href:'/blog/retrying-without-duplicates/',tag:'Network'},
 {title:'Designing for a connection that can fail',description:'TCP/IP 연결 장애에 대한 설계 질문',href:'/blog/designing-for-connection/',tag:'Network'},

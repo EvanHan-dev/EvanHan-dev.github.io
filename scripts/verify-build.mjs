@@ -2,12 +2,20 @@ import {readFile,readdir,stat} from 'node:fs/promises';
 import {join,resolve,relative,sep} from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve('dist');
-const required=['/','/about/','/portal/docs/','/portal/learn/','/portal/tools/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/blog/','/portal/search/',...['csharp','wpf','plc','network','architecture','database','csharp-oop','csharp-interface','csharp-generics','csharp-delegate','csharp-event','csharp-linq','design-solid','design-patterns','design-di','csharp-concurrency','design-state-machine','network-osi','network-tcp','network-socket','network-mqtt','network-rest','network-recovery','database-join','database-normalization','database-index','database-transaction','database-dapper','database-repository','database-logging','database-concurrency'].map(x=>'/portal/docs/'+x+'/')];
+const required=['/','/about/','/portal/docs/','/portal/learn/','/portal/tools/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/projects/plc-simulator/','/portal/projects/ai-parallel-studio/','/portal/blog/','/portal/search/',...['csharp','wpf','plc','network','architecture','database','csharp-oop','csharp-interface','csharp-generics','csharp-delegate','csharp-event','csharp-linq','design-solid','design-patterns','design-di','csharp-concurrency','design-state-machine','network-osi','network-tcp','network-socket','network-mqtt','network-rest','network-recovery','database-join','database-normalization','database-index','database-transaction','database-dapper','database-repository','database-logging','database-concurrency'].map(x=>'/portal/docs/'+x+'/')];
 async function walk(dir){const entries=await readdir(dir,{withFileTypes:true});return (await Promise.all(entries.map(e=>e.isDirectory()?walk(join(dir,e.name)):[join(dir,e.name)]))).flat()}
 async function locate(pathname){const local=resolve(root,'.'+decodeURIComponent(pathname));if(local!==root&&!local.startsWith(root+sep))throw Error('Path outside dist');for(const candidate of [local,join(local,'index.html'),local+'.html']){try{if((await stat(candidate)).isFile())return candidate}catch{}}throw Error('Missing route '+pathname)}
 for(const route of required)await locate(route);
 const pages=(await walk(root)).filter(file=>file.endsWith('.html'));
 const errors=[];
+for(const [route,title] of [['/portal/projects/plc-simulator/','공용 PLC 시뮬레이터'],['/portal/projects/ai-parallel-studio/','AI Parallel Studio']]){
+  const detail=await readFile(await locate(route),'utf8');
+  if(!detail.includes(title)||!detail.includes('1차 개발 완료')||!detail.includes('id="verification"')||!detail.includes('id="scope"'))errors.push(route+' : engineering project status or evidence missing');
+  for(const listing of ['/portal/projects/','/portal/search/']){
+    const html=await readFile(await locate(listing),'utf8');
+    if(!html.includes(route)||!html.includes(title))errors.push(listing+' : engineering project missing '+route);
+  }
+}
 for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/']){
   const html=await readFile(await locate(route),'utf8');
   if(!/<time\b[^>]*datetime="\d{4}-\d{2}-\d{2}T/.test(html))errors.push(route+' : missing recorded timestamp');

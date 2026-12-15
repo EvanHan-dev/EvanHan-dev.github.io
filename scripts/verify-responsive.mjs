@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 let browser;
-const routes=['/','/about/','/portal/docs/','/portal/docs/database-join/','/portal/docs/network-socket/','/portal/learn/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/tools/','/portal/search/','/portal/blog/','/blog/wpf-mvvm/'];
+const routes=['/','/about/','/portal/docs/','/portal/docs/database-join/','/portal/docs/network-socket/','/portal/learn/','/portal/architecture/','/portal/projects/','/portal/projects/agv-rollout/','/portal/projects/plc-simulator/','/portal/projects/ai-parallel-studio/','/portal/tools/','/portal/search/','/portal/blog/','/blog/wpf-mvvm/'];
 async function noOverflow(page,route,width){
   const info=await page.evaluate(()=>({actual:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,wide:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+2&&r.width>0&&!e.closest('pre,.markdown-table-scroll,.table-scroll,.join-scroll,.activity-scroll')}).slice(0,5).map(e=>e.tagName+'.'+String(e.className))}));
   assert.ok(info.actual<=info.viewport+1,route+' '+width+'px overflow: '+JSON.stringify(info));
@@ -49,6 +49,17 @@ try{
       await page.locator('#theme-toggle').click();
       await noOverflow(page,route+' dark',width);
       await page.locator('#theme-toggle').click();
+    }
+    for(const [route,query] of [['/portal/projects/plc-simulator/','공용 PLC 시뮬레이터'],['/portal/projects/ai-parallel-studio/','AI Parallel Studio']]){
+      await open(page,route);
+      await noOverflow(page,route,width);
+      assert.ok(await page.locator('article time[datetime]').count()>0,route+' content dates');
+      await page.locator('#theme-toggle').click();
+      await noOverflow(page,route+' dark',width);
+      await page.locator('#theme-toggle').click();
+      await open(page,'/portal/search/');
+      await page.locator('#search-query').fill(query);
+      assert.equal(await page.locator('#search-results a[href="'+route+'"]').isVisible(),true,route+' search');
     }
     await open(page,'/portal/blog/');
     await page.locator('#blog-tag').selectOption('C#');

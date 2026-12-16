@@ -151,7 +151,7 @@ export const databaseGuides = [
   },
   {
     "title": "Index — 조회 속도와 변경 비용",
-    "description": "복합 인덱스 및 실행 계획",
+    "description": "복합 인덱스 열 순서와 SQLite 실행 계획 실습",
     "icon": "IDX",
     "tag": "SQL",
     "href": "/portal/docs/database-index/"

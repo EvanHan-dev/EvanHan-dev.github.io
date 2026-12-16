@@ -118,6 +118,8 @@ public sealed class DeviceRepository(
 
 ## 데이터베이스 설계를 단계별로 학습하기
 
+[복합 인덱스의 열 순서를 실행 계획으로 비교하기](/blog/composite-index-order/)에서 조회 조건·정렬에 따른 설계 판단을 읽고, [Index 실행 실습](/portal/docs/database-index/#sqlite로-열-순서-비교하기)에서 세 구성의 결과를 재현할 수 있습니다.
+
 - [SQL JOIN — 데이터의 관계 이해](/portal/docs/database-join/) — INNER, LEFT, RIGHT, FULL OUTER JOIN
 - [정규화 — 중복과 변경의 관계](/portal/docs/database-normalization/) — 키, 함수 종속, 참조 무결성
 - [Index — 조회 속도와 변경 비용](/portal/docs/database-index/) — 복합 인덱스 및 실행 계획

@@ -25,7 +25,7 @@ CREATE INDEX idx_time_status ON jobs(created_at, status);`;
   <h2>같은 열을 다른 순서로 배치하기</h2>
   <div class="doc-content"><Code code={indexes} lang="sql"/></div>
   <p>비교 대상은 보조 인덱스 없음, status → created_at, created_at → status의 세 구성입니다. 각 실험마다 새로운 DB에 같은 데이터를 넣고 해당 구성만 만든 뒤 ANALYZE를 실행했습니다. 이렇게 하면 한 DB에 여러 후보를 함께 두어 어느 인덱스가 선택되었는지 혼동하는 일을 줄일 수 있습니다.</p>
-  <p>status → created_at은 같은 상태의 행이 먼저 모이고 그 안에서 시간이 정렬되는 구조입니다. created_at → status는 시간 순서 안에서 상태가 구분됩니다. 어느 쪽이 나은지는 동등 조건뿐 아니라 범위, 정렬, 반환 열과 다른 조회 요구까지 함께 봐야 합니다. <a href="https://www.sqlite.org/queryplanner.html#multi_column_indices">SQLite의 복합 인덱스 설명</a>을 기준으로 구조를 살펴봤습니다.</p>
+  <p>status → created_at은 같은 상태의 행이 먼저 모이고 그 안에서 시간이 정렬되는 구조입니다. created_at → status는 시간 순서 안에서 상태가 구분됩니다. 어느 쪽이 나은지는 동등 조건뿐 아니라 범위, 정렬, 반환 열과 다른 조회 요구까지 함께 봐야 합니다. <a href="https://www.sqlite.org/queryplanner.html#_multi_column_indices">SQLite의 복합 인덱스 설명</a>을 기준으로 구조를 살펴봤습니다.</p>
 
   <h2>실행 계획에서 확인한 차이</h2>
   <p>Python 3.12.10 / SQLite 3.49.1에서 관찰한 결과는 다음과 같습니다. 상세 출력과 실행 명령은 <a href="/portal/docs/database-index/#sqlite로-열-순서-비교하기">기존 Index 문서</a>에 정리했습니다.</p>

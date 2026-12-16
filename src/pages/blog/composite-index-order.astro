@@ -1,0 +1,59 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import ContentDates from '../../components/ContentDates.astro';
+import {Code} from 'astro:components';
+import '../../styles/docs.css';
+const query = `SELECT id, created_at FROM jobs
+WHERE status = ? AND created_at >= ?
+ORDER BY created_at, id LIMIT ?;`;
+const indexes = `CREATE INDEX idx_status_time ON jobs(status, created_at);
+CREATE INDEX idx_time_status ON jobs(created_at, status);`;
+---
+<Portal title="복합 인덱스의 열 순서를 실행 계획으로 비교하기 | EVAN DEVELOPERS" description="동등 조건과 범위 조건이 있는 조회를 SQLite의 세 인덱스 구성으로 비교합니다.">
+<article class="article" lang="ko">
+  <a class="back" href="/portal/blog/">← Engineering blog</a>
+  <div class="eyebrow">DATABASE / INDEX</div>
+  <h1>복합 인덱스의 열 순서를 실행 계획으로 비교하기</h1>
+  <ContentDates sourcePath="src/pages/blog/composite-index-order.astro"/>
+  <p>조회 조건에 쓰는 열을 모두 인덱스에 넣어도 열의 순서에 따라 실행 계획은 달라질 수 있습니다. 특정 상태의 작업을 시간순으로 가져오는 가상 목록을 예로 들어, 같은 두 열을 반대로 배치했을 때 탐색 조건과 정렬 작업이 어떻게 달라지는지 확인하겠습니다.</p>
+
+  <h2>조건과 정렬부터 고정하기</h2>
+  <div class="doc-content"><Code code={query} lang="sql"/></div>
+  <p>status는 동등 조건, created_at은 범위 조건입니다. 결과는 created_at과 id 순서로 정렬하고 20개만 가져옵니다. 인덱스가 바뀌어도 반환할 데이터와 순서는 같아야 하므로, 실행 계획과 함께 결과의 동일성도 확인해야 합니다.</p>
+  <p>이번 실험은 Python 표준 라이브러리와 SQLite의 메모리 DB를 사용합니다. 6,000개의 가상 작업 중 id가 10의 배수인 행에 ready 상태를 부여했습니다. created_at은 날짜가 아닌 1~6,000의 실험용 정수입니다. 조회 조건은 ready, created_at ≥ 4,500, 최대 20개로 고정했습니다.</p>
+
+  <h2>같은 열을 다른 순서로 배치하기</h2>
+  <div class="doc-content"><Code code={indexes} lang="sql"/></div>
+  <p>비교 대상은 보조 인덱스 없음, status → created_at, created_at → status의 세 구성입니다. 각 실험마다 새로운 DB에 같은 데이터를 넣고 해당 구성만 만든 뒤 ANALYZE를 실행했습니다. 이렇게 하면 한 DB에 여러 후보를 함께 두어 어느 인덱스가 선택되었는지 혼동하는 일을 줄일 수 있습니다.</p>
+  <p>status → created_at은 같은 상태의 행이 먼저 모이고 그 안에서 시간이 정렬되는 구조입니다. created_at → status는 시간 순서 안에서 상태가 구분됩니다. 어느 쪽이 나은지는 동등 조건뿐 아니라 범위, 정렬, 반환 열과 다른 조회 요구까지 함께 봐야 합니다. <a href="https://www.sqlite.org/queryplanner.html#_multi_column_indices">SQLite의 복합 인덱스 설명</a>을 기준으로 구조를 살펴봤습니다.</p>
+
+  <h2>실행 계획에서 확인한 차이</h2>
+  <p>Python 3.12.10 / SQLite 3.49.1에서 관찰한 결과는 다음과 같습니다. 상세 출력과 실행 명령은 <a href="/portal/docs/database-index/#sqlite로-열-순서-비교하기">기존 Index 문서</a>에 정리했습니다.</p>
+  <ol>
+    <li><strong>보조 인덱스 없음:</strong> SCAN jobs와 USE TEMP B-TREE FOR ORDER BY가 표시되었습니다.</li>
+    <li><strong>status → created_at:</strong> 두 조건이 탐색 요약에 포함되었고 별도의 임시 정렬 항목은 표시되지 않았습니다.</li>
+    <li><strong>created_at → status:</strong> 시간 범위가 탐색 요약에 표시되었고 ORDER BY의 남은 부분에 임시 정렬이 표시되었습니다.</li>
+  </ol>
+  <p>두 인덱스 모두 사용된 열은 같지만 이 조회에서 활용되는 방식은 같지 않았습니다. 특히 ORDER BY의 보조 기준인 id까지 확인해야 합니다. 실험 데이터의 created_at 값이 서로 다르더라도 그것을 이유로 SQL의 정렬 계약을 생략하지 않았습니다.</p>
+  <p>세 구성은 모두 첫 행 (4500, 4500)부터 같은 20개 결과를 반환했습니다. 계획 요약에는 created_at&gt;?로 표시되었지만 실행 SQL의 조건은 ≥였고, 경계 값 4500을 포함하는지도 테스트했습니다. 실행 계획의 진단 문자열을 SQL 자체의 의미와 혼동하지 않는 것이 좋겠습니다.</p>
+
+  <h2>계획이 바뀌었다고 속도 개선을 단정하지 않기</h2>
+  <p>이번 실행에서는 시간을 재거나 디스크 읽기를 측정하지 않았습니다. 따라서 특정 인덱스가 몇 배 빠르다는 결론을 내릴 수는 없습니다. SEARCH라고 표시되어도 방문할 범위가 넓을 수 있고, SCAN 역시 작은 테이블이나 많은 행을 읽는 조회에서는 적절한 선택일 수 있습니다.</p>
+  <p>또한 이번 SELECT는 id와 created_at만 반환합니다. 이 스키마의 id는 INTEGER PRIMARY KEY이며 SQLite의 rowid와 연결되므로 두 보조 인덱스에서 COVERING INDEX가 표시되었습니다. title처럼 추가 열을 반환하는 조회로 바꾸면 테이블 접근 방식도 다시 확인해야 합니다. SQLite의 결과를 SQL Server의 INCLUDE 설계나 실제 운영 성능으로 그대로 확대해서는 안 됩니다.</p>
+
+  <h2>결과는 자동 검증하고 계획은 진단 자료로 남기기</h2>
+  <p>실행 예제에 테스트 7개를 추가했습니다. 구성별 결과와 정렬 순서, 실제 인덱스 열 순서, 빈 결과, 경계 값과 LIMIT, 매개변수 바인딩, 잘못된 구성·입력을 확인했습니다. 인덱스 이름과 DDL은 허용된 세 구성에서만 선택합니다.</p>
+  <p>계획 문자열 전체를 테스트의 정답으로 고정하지는 않았습니다. <a href="https://www.sqlite.org/eqp.html">EXPLAIN QUERY PLAN 공식 문서</a>에서도 출력 형식이 릴리스에 따라 달라질 수 있다고 설명합니다. 예제는 계획을 사람이 읽을 진단 자료로 출력하고, 실제 반환 데이터의 계약을 검사합니다.</p>
+
+  <h2>열 순서를 선택하는 기준</h2>
+  <p>저는 복합 인덱스를 검토할 때 먼저 자주 실행되는 SQL의 조건·정렬·반환 열을 적고, 대표적인 매개변수와 데이터 분포로 계획을 확인하는 편이 합리적이라고 생각합니다. 동등 조건을 앞에 둔 이번 구성이 관찰상 잘 맞았다고 해서 모든 조회에 같은 순서를 적용하는 규칙으로 만들지는 않겠습니다.</p>
+  <p>운영에 적용하려면 쓰기 비용과 저장 공간, 다른 조회의 영향도 함께 측정해야 합니다. SQL Server에서는 해당 엔진의 실제 실행 계획과 논리적 읽기 수를 별도로 확인해야 합니다. 이번 범위는 메모리 SQLite의 계획 관찰과 결과 검증이며, 운영 데이터·동시 부하·성능 수치·SQL Server 실행 검증은 포함하지 않았습니다.</p>
+
+  <h2>관련 문서와 실행 코드</h2>
+  <ul>
+    <li><a href="/portal/docs/database-index/">Index: 복합 키와 실행 계획</a> · <a href="/portal/docs/database/">Database &amp; SQL</a></li>
+    <li><a href="/portal/learn/#path-5">Database design &amp; integration 학습 경로</a></li>
+    <li><a href="/examples/composite_index.py">Python 실행 소스</a> · <a href="https://github.com/EvanHan-dev/EvanHan-dev.github.io/tree/main/examples/composite-index">자동 테스트</a></li>
+  </ul>
+</article>
+</Portal>

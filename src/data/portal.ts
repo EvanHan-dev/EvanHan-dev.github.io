@@ -15,6 +15,7 @@ export const topics = [
 {title:'Database & SQL',icon:'DB',description:'SQL, Dapper 및 Repository'}
 ];
 export const articles = [
+{title:'LINQ 지연 실행과 ToList의 차이를 코드로 확인하기',description:'쿼리 열거 시점과 목록·참조 스냅샷을 실행 검증',href:'/blog/linq-deferred-execution/',tag:'C#'},
 {title:'복합 인덱스의 열 순서를 실행 계획으로 비교하기',description:'SQLite로 탐색 조건·정렬·결과 동일성을 검증',href:'/blog/composite-index-order/',tag:'SQL'},
 {title:'Task.WaitAsync 타임아웃이 작업을 중단하지 않는 이유',description:'C#의 대기 종료와 협력적 취소를 실행 예제로 구분',href:'/blog/task-waitasync-timeout/',tag:'C#'},
 {title:'TCP 통신에서 메시지 경계 처리하기',description:'길이 헤더와 분할 읽기, EOF를 실제 코드로 검증',href:'/blog/tcp-message-framing/',tag:'Network'},

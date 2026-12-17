@@ -42,7 +42,7 @@ try{
       await noOverflow(page,route,width);
       assert.equal(await page.locator('#portal-nav').isVisible(),width>960,route+' navigation');
     }
-    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/portal/docs/csharp/','/blog/composite-index-order/','/portal/docs/database-index/']){
+    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/portal/docs/csharp/','/blog/composite-index-order/','/portal/docs/database-index/','/blog/linq-deferred-execution/','/portal/docs/csharp-linq/']){
       await open(page,route);
       await noOverflow(page,route,width);
       assert.ok(await page.locator('article time[datetime]').count()>0,route+' content dates');
@@ -50,6 +50,21 @@ try{
       await noOverflow(page,route+' dark',width);
       await page.locator('#theme-toggle').click();
     }
+    await open(page,'/portal/blog/');
+    await page.locator('#blog-tag').selectOption('C#');
+    assert.equal(await page.locator('#blog-list a[href="/blog/linq-deferred-execution/"]').isVisible(),true);
+    await page.locator('#blog-tag').selectOption('SQL');
+    assert.equal(await page.locator('#blog-list a[href="/blog/linq-deferred-execution/"]').isVisible(),false);
+    await open(page,'/portal/search/');
+    await page.locator('#search-query').fill('ToList');
+    for(const href of ['/blog/linq-deferred-execution/','/portal/docs/csharp-linq/']){
+      assert.equal(await page.locator('#search-results a[href="'+href+'"]').isVisible(),true,href+' ToList search');
+    }
+    const linqSource=await page.request.get(origin+'/examples/linq_materialization.cs');
+    assert.equal(linqSource.status(),200);
+    assert.match(await linqSource.text(),/ToList fixes membership/);
+    await open(page,'/portal/learn/');
+    assert.equal(await page.locator('#path-0 a[href="/portal/docs/csharp-linq/"]').count(),1);
     await open(page,'/portal/blog/');
     await page.locator('#blog-tag').selectOption('SQL');
     assert.equal(await page.locator('#blog-list a[href="/blog/composite-index-order/"]').isVisible(),true);

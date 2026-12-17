@@ -1,0 +1,62 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import ContentDates from '../../components/ContentDates.astro';
+import {Code} from 'astro:components';
+import '../../styles/docs.css';
+const membership = `var source = new List<int> { 1, 2, 3 };
+var query = source.Where(value => value >= 2);
+var snapshot = query.ToList();
+source.Add(4);
+
+Console.WriteLine("query: " + string.Join(", ", query));
+Console.WriteLine("snapshot: " + string.Join(", ", snapshot));`;
+const references = `var item = new MutableItem(1, "Before");
+var source = new List<MutableItem> { item };
+var snapshot = source.ToList();
+item.Name = "After";
+// snapshot[0].Name도 "After"입니다.`;
+---
+<Portal title="LINQ 지연 실행과 ToList의 차이를 코드로 확인하기 | EVAN DEVELOPERS" description="C# LINQ to Objects의 열거 시점, 반복 실행, 목록 복사와 참조 공유를 .NET 예제로 검증합니다.">
+<article class="article" lang="ko">
+  <a class="back" href="/portal/blog/">← Engineering blog</a>
+  <div class="eyebrow">C# / LINQ</div>
+  <h1>LINQ 지연 실행과 ToList의 차이를 코드로 확인하기</h1>
+  <ContentDates sourcePath="src/pages/blog/linq-deferred-execution.astro"/>
+  <p>Where로 만든 쿼리를 변수에 담으면 조회 결과를 저장한 것처럼 보일 수 있습니다. 하지만 List를 대상으로 한 LINQ에서는 쿼리를 구성하는 시점과 실제 값을 읽는 시점이 다를 수 있습니다. 그 사이 원본이 바뀌면 어떤 결과를 받게 되는지, ToList로 목록을 만들면 무엇이 고정되는지 확인하겠습니다.</p>
+
+  <h2>쿼리를 보관하는 것과 결과를 보관하는 것</h2>
+  <div class="doc-content"><Code code={membership} lang="csharp"/></div>
+  <p>추가 패키지 없는 .NET 10 실행 예제에서 위 흐름을 확인했습니다. query를 열거하면 2, 3, 4가 나오고 snapshot에는 2, 3이 남습니다. query는 원본을 나중에 열거하는 조건이며, snapshot은 원본에 4를 추가하기 전에 ToList가 만든 목록이기 때문입니다.</p>
+  <p><a href="https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.where?view=net-10.0">Enumerable.Where</a>는 지연 실행을 사용합니다. 쿼리 구성만으로 필터 조건이 각 항목에 적용되는 것은 아닙니다. 반면 <a href="https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.tolist?view=net-10.0">ToList</a>는 입력 시퀀스를 평가해 결과 목록을 만듭니다. 이 글의 범위는 메모리 컬렉션의 LINQ to Objects이며 DB 쿼리 공급자의 실행 방식은 별도로 봐야 합니다.</p>
+
+  <h2>같은 쿼리를 다시 읽으면 같은 작업을 다시 할 수 있습니다</h2>
+  <p>같은 Where 쿼리를 두 번 끝까지 열거하면 조건도 다시 평가됩니다. 실행 예제에서는 입력 세 개를 검사하는 조건에 호출 카운터를 두고 두 번 ToArray를 호출했습니다. 조건 호출 횟수는 총 6회였습니다. 쿼리를 변수에 저장하는 것만으로 결과가 캐시되는 것은 아닙니다.</p>
+  <p>여러 곳에서 같은 결과 집합을 재사용해야 한다면 ToList나 ToArray로 한 번 구체화하는 선택을 검토할 수 있습니다. 다만 큰 결과를 모두 보관하면 메모리와 복사 비용이 생깁니다. 일부 항목만 순서대로 소비하는 목적이라면 지연 실행을 유지하는 편이 자연스러울 수 있습니다. ToList를 모든 쿼리 뒤에 붙이는 규칙보다 결과의 사용 방식부터 정하는 것이 좋겠습니다.</p>
+  <p>호출 카운터는 실행 시점을 관찰하기 위한 장치입니다. 실제 필터 조건에 로그 저장이나 상태 변경 같은 부수 효과를 넣는 방식을 권장하는 예제는 아닙니다.</p>
+
+  <h2>ToList는 항목 객체까지 새로 만들지 않습니다</h2>
+  <div class="doc-content"><Code code={references} lang="csharp"/></div>
+  <p>MutableItem은 Name을 수정할 수 있는 참조 타입입니다. ToList가 새 목록 컨테이너를 만들어도 그 안의 항목은 같은 객체를 가리킬 수 있습니다. 실행 검사에서는 두 목록은 다른 인스턴스이고 첫 항목은 같은 인스턴스인지 확인했습니다. 원본 객체의 Name을 바꾸자 복사한 목록에서도 After가 보였습니다.</p>
+  <p>원본의 이후 추가·삭제가 새 목록에 자동 반영되지는 않지만, 반환된 List 자체는 수정할 수 있습니다. 항목 내부의 모든 상태까지 고정된 깊은 복사라고 해석하면 안 됩니다. 필요한 값을 별도 모델로 투영하는 방법은 <a href="/portal/docs/csharp-linq/#tolist와-항목-참조의-범위">기존 LINQ 문서</a>의 실행 코드에 정리했습니다.</p>
+
+  <h2>새 모델로 투영해도 동기화는 따로 필요합니다</h2>
+  <p>예제에서는 정수 Id와 불변 문자열 Name을 새 ItemSnapshot 레코드에 담았습니다. 이후 원본의 Name을 교체해도 투영한 값은 Before로 남았습니다. 이 결과는 해당 두 필드에 대한 값 전달을 확인한 것이며, 레코드에 가변 객체를 넣어도 자동으로 깊은 복사가 된다는 뜻은 아닙니다.</p>
+  <p>스냅샷을 만드는 동안 원본 List를 다른 코드가 변경한다면 복사 과정 자체에도 일관된 접근 정책이 필요합니다. ToList는 잠금을 대신하지 않습니다. 잠금 아래에서 필요한 값을 읽거나 단일 소유자가 상태를 관리하는 방법은 <a href="/portal/docs/csharp-concurrency/">동시성 문서</a>와 연결해서 검토해야 합니다.</p>
+
+  <h2>예외가 발생하는 위치도 열거 시점과 연결됩니다</h2>
+  <p>필터 내부에서 발생하는 오류는 쿼리를 구성할 때가 아니라 실제로 그 항목을 평가할 때 관찰할 수 있습니다. 실행 예제에서는 음수 입력을 거절하는 조건을 만들고 ToList를 호출했을 때 ArgumentOutOfRangeException이 발생하는지 확인했습니다. 다만 Where에 null 인수를 넘기는 것처럼 호출 시 검증되는 오류까지 모두 지연된다고 일반화하지는 않습니다.</p>
+  <p>또 다른 검사에서는 List 기반 쿼리의 열거자를 진행시킨 뒤 원본에 항목을 추가했습니다. 다음 MoveNext에서 InvalidOperationException이 관찰되었습니다. 이는 순서를 직접 제어한 단일 스레드 실험이며, 동시 부하나 모든 IEnumerable 구현의 변경 동작을 검증한 것은 아닙니다.</p>
+
+  <h2>코드를 실행하고 확인한 범위</h2>
+  <p>SDK 10.0.401 / Runtime 10.0.12에서 C# 소스를 컴파일하고 8개 검사를 통과했습니다. 지연된 조건 평가, 열거 전 원본 변경, 반복 열거, 목록 구체화, 항목 참조 공유, 값 투영, 열거 중 변경과 조건 예외를 확인했습니다. 실행 명령과 전체 코드는 <a href="/portal/docs/csharp-linq/#실행-방법과-검증-결과">LINQ 문서</a>에서 제공하며 CI에서도 같은 공개 소스를 검사합니다.</p>
+  <p>저는 쿼리 변수를 전달할 때 지금 필요한 것이 이후에 평가할 조건인지, 이미 확정된 결과인지 먼저 구분하는 편이 좋다고 생각합니다. 결과 목록을 선택했다면 항목의 가변성과 원본을 읽는 동안의 동기화까지 함께 정해야 의미가 명확해집니다.</p>
+  <p>이번 범위에는 DB·IQueryable 공급자, WPF UI, 병렬 변경 부하와 성능·메모리 수치 측정은 포함하지 않았습니다.</p>
+
+  <h2>관련 문서와 실행 코드</h2>
+  <ul>
+    <li><a href="/portal/docs/csharp-linq/">컬렉션과 LINQ</a> · <a href="/portal/docs/csharp-concurrency/">공유 상태와 동기화</a></li>
+    <li><a href="/portal/learn/#path-0">Software fundamentals 학습 경로</a></li>
+    <li><a href="/examples/linq_materialization.cs">C# 실행 소스</a> · <a href="https://github.com/EvanHan-dev/EvanHan-dev.github.io/tree/main/examples/linq-materialization">실행 프로젝트</a></li>
+  </ul>
+</article>
+</Portal>

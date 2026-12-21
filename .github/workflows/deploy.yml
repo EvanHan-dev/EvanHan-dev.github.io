@@ -40,6 +40,9 @@ jobs:
       - name: Verify LINQ materialization example
         run: dotnet run --project examples/linq-materialization/LinqChecks.csproj --configuration Release
         timeout-minutes: 2
+      - name: Verify string key comparison example
+        run: dotnet run --project examples/string-keys/StringKeyChecks.csproj --configuration Release
+        timeout-minutes: 2
       - run: npm run build
         env:
           GH_TOKEN: ${{ github.token }}

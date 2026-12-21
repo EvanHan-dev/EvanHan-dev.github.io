@@ -40,7 +40,7 @@ export const csharpGuides = [
   },
   {
     "title": "컬렉션과 LINQ — 데이터 조회",
-    "description": "List, Dictionary, ToList, 지연 실행과 참조 스냅샷",
+    "description": "Dictionary, OrdinalIgnoreCase, ToList, 지연 실행과 참조 스냅샷",
     "icon": "C#",
     "tag": "C#",
     "href": "/portal/docs/csharp-linq/"

@@ -8,7 +8,7 @@ async function locate(pathname){const local=resolve(root,'.'+decodeURIComponent(
 for(const route of required)await locate(route);
 const pages=(await walk(root)).filter(file=>file.endsWith('.html'));
 const errors=[];
-for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/blog/composite-index-order/','/blog/linq-deferred-execution/']){
+for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/blog/composite-index-order/','/blog/linq-deferred-execution/','/blog/string-key-comparison/']){
   const html=await readFile(await locate(route),'utf8');
   if(!/<time\b[^>]*datetime="\d{4}-\d{2}-\d{2}T/.test(html))errors.push(route+' : missing recorded timestamp');
 }

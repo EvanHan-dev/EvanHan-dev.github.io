@@ -42,7 +42,7 @@ try{
       await noOverflow(page,route,width);
       assert.equal(await page.locator('#portal-nav').isVisible(),width>960,route+' navigation');
     }
-    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/portal/docs/csharp/','/blog/composite-index-order/','/portal/docs/database-index/','/blog/linq-deferred-execution/','/portal/docs/csharp-linq/']){
+    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/portal/docs/csharp/','/blog/composite-index-order/','/portal/docs/database-index/','/blog/linq-deferred-execution/','/portal/docs/csharp-linq/','/blog/string-key-comparison/']){
       await open(page,route);
       await noOverflow(page,route,width);
       assert.ok(await page.locator('article time[datetime]').count()>0,route+' content dates');
@@ -52,10 +52,19 @@ try{
     }
     await open(page,'/portal/blog/');
     await page.locator('#blog-tag').selectOption('C#');
+    assert.equal(await page.locator('#blog-list a[href="/blog/string-key-comparison/"]').isVisible(),true);
     assert.equal(await page.locator('#blog-list a[href="/blog/linq-deferred-execution/"]').isVisible(),true);
     await page.locator('#blog-tag').selectOption('SQL');
+    assert.equal(await page.locator('#blog-list a[href="/blog/string-key-comparison/"]').isVisible(),false);
     assert.equal(await page.locator('#blog-list a[href="/blog/linq-deferred-execution/"]').isVisible(),false);
     await open(page,'/portal/search/');
+    await page.locator('#search-query').fill('OrdinalIgnoreCase');
+    for(const href of ['/blog/string-key-comparison/','/portal/docs/csharp-linq/']){
+      assert.equal(await page.locator('#search-results a[href="'+href+'"]').isVisible(),true,href+' comparer search');
+    }
+    const keySource=await page.request.get(origin+'/examples/string_keys.cs');
+    assert.equal(keySource.status(),200);
+    assert.match(await keySource.text(),/OrdinalIgnoreCase lookup survives culture changes/);
     await page.locator('#search-query').fill('ToList');
     for(const href of ['/blog/linq-deferred-execution/','/portal/docs/csharp-linq/']){
       assert.equal(await page.locator('#search-results a[href="'+href+'"]').isVisible(),true,href+' ToList search');

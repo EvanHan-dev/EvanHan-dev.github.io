@@ -1,6 +1,6 @@
 ---
 title: "컬렉션과 LINQ — 필요한 데이터를 찾아 활용하기"
-description: "List, Dictionary와 LINQ의 지연 실행, ToList 구체화와 항목 참조를 실행 예제로 확인합니다."
+description: "Dictionary의 OrdinalIgnoreCase 키 비교와 LINQ의 지연 실행, ToList 구체화·항목 참조를 확인합니다."
 ---
 ## 컬렉션과 조회의 역할
 
@@ -58,6 +58,52 @@ if (byId.TryGetValue("D02", out var device))
 ```
 
 Where는 조건을 만족하는 항목을 선택하고, Select는 필요한 형태로 변환합니다. GroupBy는 특정 기준으로 데이터를 묶어 집계할 때 활용할 수 있습니다. ToDictionary는 키가 중복되면 예외가 발생하므로 실제 데이터의 고유성부터 확인해야 합니다.
+
+## Dictionary의 문자열 키 비교
+
+문자열 키의 동일성은 컬렉션 생성 시 명시할 수 있습니다. 대소문자를 무시하는 가상 명령 이름에는 다음과 같이 비교자를 전달합니다. 추가 패키지 없는 .NET 10 코드이며 [전체 실행 소스](/examples/string_keys.cs)의 두 번째 검사에서 사용하는 흐름입니다.
+
+```csharp
+var keys = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+{
+    ["FILE"] = 1
+};
+bool found = keys.TryGetValue("file", out var value);
+```
+
+이 비교자는 현재 문화권에 의존하지 않는 대소문자 무시 비교를 제공합니다. 대소문자를 구분해야 하는 식별자는 `StringComparer.Ordinal`을 사용합니다. 사람에게 표시하는 단어의 언어적 정렬·검색은 별도 요구 사항으로 봅니다. [공식 문자열 비교 지침](https://learn.microsoft.com/en-us/dotnet/standard/base-types/best-practices-strings)과 [비교자를 받는 Dictionary 생성자](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2.-ctor?view=net-10.0)를 참고합니다.
+
+| 호출 | 비교자가 같은 키로 판단할 때 |
+|---|---|
+| `TryGetValue` | 저장된 값을 조회하며 없으면 false 반환 |
+| `TryAdd` | false 반환, 기존 값 유지 |
+| `Add` | ArgumentException 발생 |
+| `keys[key] = value` | 해당 키의 값 갱신 |
+
+[TryAdd API](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2.tryadd?view=net-10.0)의 중복 처리는 예외 없이 결과로 분기할 때 유용합니다. 일반 Dictionary를 동시 접근에 안전하게 만드는 기능은 아닙니다. 비교자를 변경하며 데이터를 재구성할 때는 기존에 다른 키였던 값들이 충돌할 수 있습니다. 충돌을 무조건 덮어쓰지 말고 거절·병합 정책을 정합니다. 로그에는 입력 처리 단계, 충돌 건수와 선택한 정책을 남기고 민감한 원문 키를 기본 기록하지 않습니다.
+
+### 문자열 키 예제 실행
+
+저장소를 받은 뒤 다음 명령을 실행합니다. 프로젝트가 위 공개 파일을 직접 컴파일하며 검사 실패 시 프로세스가 실패합니다.
+
+```sh
+dotnet run --project examples/string-keys/StringKeyChecks.csproj --configuration Release
+```
+
+파일만 사용하려면 `dotnet new console --framework net10.0`으로 만든 별도 프로젝트의 Program.cs를 [공개 소스](/examples/string_keys.cs)로 교체해 실행합니다. SDK 10.0.401 / Runtime 10.0.12에서 다음 6개 검사를 통과했으며 CI에서도 실행합니다.
+
+| 검사 | 확인한 결과 |
+|---|---|
+| en-US에서 소문자 저장 후 tr-TR에서 변환·조회 | FILE → file / fıle 차이로 조회 실패 |
+| OrdinalIgnoreCase로 두 문화권에서 조회 | file로 같은 값 1 조회 |
+| Ordinal의 FILE·file 삽입 | 두 키를 별도로 저장 |
+| OrdinalIgnoreCase의 중복 TryAdd | false, 기존 값 1과 저장 표기 FILE 유지 |
+| 앞뒤 공백이 있는 키 조회 | 공백을 제거하지 않으므로 찾지 못함 |
+| é와 e + 결합 악센트 비교 | 직접 비교는 다름, 양쪽 Form C 정규화 후 Ordinal 비교는 같음 |
+
+`CurrentCulture`를 변경하는 검사는 try/finally로 이전 값을 복원합니다. 공백 제거와 Unicode 정규화는 비교자가 자동 수행하는 입력 전처리가 아닙니다. 프로토콜이나 데이터 계약에서 허용한 경우에만 별도 적용하고 정규화로 발생하는 중복도 검증합니다.
+
+실험과 선택 과정은 [C# 문자열 키 비교에서 OrdinalIgnoreCase를 선택하는 기준](/blog/string-key-comparison/)에서 설명합니다. 파일 시스템·DB Collation·WPF UI·병렬 접근·성능 측정은 이번 검사 범위 밖입니다. [Software fundamentals](/portal/learn/#path-0)에서 컬렉션 학습과 연결합니다.
 
 ## 주의할 부분: 지연 실행과 스레드
 

@@ -42,7 +42,7 @@ try{
       await noOverflow(page,route,width);
       assert.equal(await page.locator('#portal-nav').isVisible(),width>960,route+' navigation');
     }
-    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/portal/docs/csharp/','/blog/composite-index-order/','/portal/docs/database-index/','/blog/linq-deferred-execution/','/portal/docs/csharp-linq/','/blog/string-key-comparison/']){
+    for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-idempotency/','/blog/tcp-message-framing/','/blog/task-waitasync-timeout/','/portal/docs/csharp/','/blog/composite-index-order/','/portal/docs/database-index/','/blog/linq-deferred-execution/','/portal/docs/csharp-linq/','/blog/string-key-comparison/','/blog/state-transition-tests/','/portal/docs/design-state-machine/']){
       await open(page,route);
       await noOverflow(page,route,width);
       assert.ok(await page.locator('article time[datetime]').count()>0,route+' content dates');
@@ -51,12 +51,25 @@ try{
       await page.locator('#theme-toggle').click();
     }
     await open(page,'/portal/blog/');
+    await page.locator('#blog-tag').selectOption('Architecture');
+    assert.equal(await page.locator('#blog-list a[href="/blog/state-transition-tests/"]').isVisible(),true);
     await page.locator('#blog-tag').selectOption('C#');
+    assert.equal(await page.locator('#blog-list a[href="/blog/state-transition-tests/"]').isVisible(),false);
     assert.equal(await page.locator('#blog-list a[href="/blog/string-key-comparison/"]').isVisible(),true);
     assert.equal(await page.locator('#blog-list a[href="/blog/linq-deferred-execution/"]').isVisible(),true);
     await page.locator('#blog-tag').selectOption('SQL');
     assert.equal(await page.locator('#blog-list a[href="/blog/string-key-comparison/"]').isVisible(),false);
     assert.equal(await page.locator('#blog-list a[href="/blog/linq-deferred-execution/"]').isVisible(),false);
+    await open(page,'/portal/search/');
+    await page.locator('#search-query').fill('25');
+    for(const href of ['/blog/state-transition-tests/','/portal/docs/design-state-machine/']){
+      assert.equal(await page.locator('#search-results a[href="'+href+'"]').isVisible(),true,href+' transition search');
+    }
+    const transitionSource=await page.request.get(origin+'/examples/job_transitions.cs');
+    assert.equal(transitionSource.status(),200);
+    assert.match(await transitionSource.text(),/All 25 state-event pairs/);
+    await open(page,'/portal/learn/');
+    assert.equal(await page.locator('#path-3 a[href="/portal/docs/design-state-machine/"]').count(),1);
     await open(page,'/portal/search/');
     await page.locator('#search-query').fill('OrdinalIgnoreCase');
     for(const href of ['/blog/string-key-comparison/','/portal/docs/csharp-linq/']){

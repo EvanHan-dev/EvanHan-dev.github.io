@@ -15,6 +15,7 @@ export const topics = [
 {title:'Database & SQL',icon:'DB',description:'SQL, Dapper 및 Repository'}
 ];
 export const articles = [
+{title:'상태 머신의 허용 전이를 표로 검증하기',description:'C#으로 25개 조합과 중복·지연 이벤트의 경계를 확인',href:'/blog/state-transition-tests/',tag:'Architecture'},
 {title:'C# 문자열 키 비교에서 OrdinalIgnoreCase를 선택하는 기준',description:'문화권별 변환과 Dictionary의 키 동일성 정책을 실행 검증',href:'/blog/string-key-comparison/',tag:'C#'},
 {title:'LINQ 지연 실행과 ToList의 차이를 코드로 확인하기',description:'쿼리 열거 시점과 목록·참조 스냅샷을 실행 검증',href:'/blog/linq-deferred-execution/',tag:'C#'},
 {title:'복합 인덱스의 열 순서를 실행 계획으로 비교하기',description:'SQLite로 탐색 조건·정렬·결과 동일성을 검증',href:'/blog/composite-index-order/',tag:'SQL'},

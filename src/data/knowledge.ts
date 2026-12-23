@@ -77,7 +77,7 @@ export const designGuides = [
   },
   {
     "title": "상태 머신 — 작업 흐름을 명확하게",
-    "description": "상태, 이벤트, 전이 및 검증",
+    "description": "상태, 이벤트, 25개 전이 조합과 중복·지연 입력 검증",
     "icon": "FSM",
     "tag": "Architecture",
     "href": "/portal/docs/design-state-machine/"

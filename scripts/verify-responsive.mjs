@@ -51,6 +51,27 @@ try{
       await page.locator('#theme-toggle').click();
     }
     await open(page,'/portal/blog/');
+    await page.locator('#blog-tag').selectOption('AI');
+    assert.equal(await page.locator('#blog-list a[href="/blog/agent-harness-workflow/"]').isVisible(),true);
+    await page.locator('#blog-tag').selectOption('C#');
+    assert.equal(await page.locator('#blog-list a[href="/blog/agent-harness-workflow/"]').isVisible(),false);
+    for(const route of ['/blog/agent-harness-workflow/','/portal/docs/ai-agent-harness/']){
+      await open(page,route);await noOverflow(page,route,width);
+      assert.ok(await page.locator('article time[datetime]').count()>0);
+      await page.locator('#theme-toggle').click();await noOverflow(page,route+' dark',width);
+      await page.locator('#theme-toggle').click();
+    }
+    await open(page,'/portal/search/');
+    await page.locator('#search-query').fill('하네스');
+    for(const href of ['/blog/agent-harness-workflow/','/portal/docs/ai-agent-harness/']){
+      assert.equal(await page.locator('#search-results a[href="'+href+'"]').isVisible(),true,href+' harness search');
+    }
+    for(const file of ['port_parser.py','test_port_parser.py','reference.py','TASK.md','AGENTS.md']){
+      assert.equal((await page.request.get(origin+'/examples/harness-lab/'+file)).status(),200);
+    }
+    await open(page,'/portal/learn/');
+    assert.equal(await page.locator('#path-6 a[href="/portal/docs/ai-agent-harness/"]').count(),1);
+    await open(page,'/portal/blog/');
     await page.locator('#blog-tag').selectOption('Architecture');
     assert.equal(await page.locator('#blog-list a[href="/blog/state-transition-tests/"]').isVisible(),true);
     await page.locator('#blog-tag').selectOption('C#');

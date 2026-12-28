@@ -16,6 +16,7 @@ The existing EVAN Developers portal and Quiet Reverie design remain the foundati
 
 - Content first: enrich current pages and link related resources before introducing new sections or rebuilding navigation.
 - Cover software engineering broadly; do not limit the portal to industrial automation.
+- AI articles explain real development workflows together with the terms, features and mechanisms used in those workflows. Do not split usage guidance from new vocabulary, or substitute release-news lists for practical application. Verify changing product details against official sources, record the relevant date/version, distinguish executed evidence from illustrative prompts, and enrich existing articles as products change. See the AI guidance in blog-default.md.
 - Documentation follows basics → practical application → extension. Identify code prerequisites, limitations, and verification methods.
 - Apply Engineering Content Standard v3.0 and [Blog writing rules](blog-default.md). Use reference blogs for communication quality, not a mandatory template.
 - Distinguish confirmed personal experience from general educational examples. No private work materials or fabricated accomplishments.

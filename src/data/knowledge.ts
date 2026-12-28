@@ -192,7 +192,10 @@ export const databaseGuides = [
     "href": "/portal/docs/database-concurrency/"
   }
 ];
-export const guides = [...coreGuides,...csharpGuides,...designGuides,...networkGuides,...databaseGuides];
+export const aiGuides = [
+ {title:'Agent harness — 도구 실행과 검증 흐름 구성',description:'하네스로 AI 코딩의 지침·문맥·권한·검증을 연결하는 Python 실습',icon:'AI',tag:'AI',href:'/portal/docs/ai-agent-harness/'}
+];
+export const guides = [...coreGuides,...csharpGuides,...designGuides,...networkGuides,...databaseGuides,...aiGuides];
 export const tools = [
  {title:'HEX Converter',description:'64비트 DEC · HEX · BIN 변환',href:'/portal/tools/#hex',tag:'Data'},
  {title:'Bit & Word Analyzer',description:'16/32비트 Signed · Unsigned 분석',href:'/portal/tools/#word',tag:'PLC'},
@@ -207,7 +210,8 @@ export const learningPaths = [
  {level:'03 / PRACTICAL',title:'Industrial communication',description:'PLC Handshake, TCP 스트림 및 장애 대응',steps:[guides[2],guides[3],tools[4]]},
  {level:'04 / ENGINEERING',title:'Software design & reliability',description:'변경에 대응하는 구조, 의존성, 동시 실행, 상태 전이와 운영 안정성을 학습합니다.',steps:designGuides},
  {level:'05 / NETWORK',title:'Network communication & integration',description:'통신 계층부터 소켓 구현, 메시지 연계, API와 장애 복구, 멱등성까지 단계별로 학습합니다.',steps:networkGuides},
- {level:'06 / DATA',title:'Database design & integration',description:'데이터 관계, 설계, 조회 성능, 트랜잭션과 C# 연동을 학습합니다.',steps:[...databaseGuides,tools[5]]}
+ {level:'06 / DATA',title:'Database design & integration',description:'데이터 관계, 설계, 조회 성능, 트랜잭션과 C# 연동을 학습합니다.',steps:[...databaseGuides,tools[5]]},
+ {level:'07 / AI',title:'AI-assisted development',description:'실제 개발 과제를 AI에 맡기면서 지침·도구·하네스·검증을 함께 익힙니다.',steps:aiGuides}
 ];
 export const layers = [
  {title:'UI Layer',description:'사용자 입력, 상태 표시 및 바인딩. 장비 통신은 직접 수행하지 않습니다.',href:guides[1].href,tag:'WPF'},

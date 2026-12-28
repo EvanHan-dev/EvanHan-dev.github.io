@@ -15,6 +15,7 @@ export const topics = [
 {title:'Database & SQL',icon:'DB',description:'SQL, Dapper 및 Repository'}
 ];
 export const articles = [
+{title:'AI 코딩에 하네스를 활용해 수정부터 검증까지 연결하기',description:'작은 코드 과제에 지침·도구·테스트·검토를 연결하는 방법',href:'/blog/agent-harness-workflow/',tag:'AI'},
 {title:'상태 머신의 허용 전이를 표로 검증하기',description:'C#으로 25개 조합과 중복·지연 이벤트의 경계를 확인',href:'/blog/state-transition-tests/',tag:'Architecture'},
 {title:'C# 문자열 키 비교에서 OrdinalIgnoreCase를 선택하는 기준',description:'문화권별 변환과 Dictionary의 키 동일성 정책을 실행 검증',href:'/blog/string-key-comparison/',tag:'C#'},
 {title:'LINQ 지연 실행과 ToList의 차이를 코드로 확인하기',description:'쿼리 열거 시점과 목록·참조 스냅샷을 실행 검증',href:'/blog/linq-deferred-execution/',tag:'C#'},

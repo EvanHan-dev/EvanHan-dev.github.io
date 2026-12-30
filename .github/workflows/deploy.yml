@@ -31,6 +31,8 @@ jobs:
       - run: python -m unittest discover -s examples/idempotency-sqlite -v
       - run: python -m unittest discover -s examples/tcp-framing -v
       - run: python -m unittest discover -s examples/composite-index -v
+      - name: Verify harness learning exercise
+        run: python examples/harness-lab/verify_lab.py
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'

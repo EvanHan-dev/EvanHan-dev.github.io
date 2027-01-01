@@ -192,6 +192,16 @@ try{
     assert.equal(await page.locator('.profile-contact a[href^="tel:"]').count(),1,'phone link');
     assert.equal(await page.locator('.profile-contact a[href^="mailto:"]').count(),1,'email link');
     await noOverflow(page,'profile portrait and contact',width);
+    const profileLayout = await page.locator('#profile').evaluate(hero => {
+      const bounds = s => hero.querySelector(s).getBoundingClientRect();
+      const identity=bounds('.profile-identity'), picture=bounds('.profile-portrait'), actions=bounds('.portal-actions'), contact=bounds('.profile-contact');
+      const contacts=Array.from(hero.querySelectorAll('.profile-contact > div'),el=>el.getBoundingClientRect());
+      return {pictureOnRight:picture.left>=identity.right-1, contactBelow:contact.top>=Math.max(picture.bottom,actions.bottom)-1, contactStacked:contacts[1].top>contacts[0].top+10, buttonsBelowIdentity:actions.top>identity.bottom};
+    });
+    assert.ok(profileLayout.pictureOnRight,'portrait should align to right of identity');
+    assert.ok(profileLayout.contactBelow&&profileLayout.buttonsBelowIdentity,'profile actions and contact must be grouped below identity');
+    assert.equal(profileLayout.contactStacked,width<=560,'contact details must adapt to screen width');
+
     assert.match(await page.locator('#career').textContent(),/오픈에스지.*1년차/s);
     assert.match(await page.locator('#career').textContent(),/자동화사업본부.*시스템자동화팀 1파트.*연구원/s);
     for(const selector of ['#approach','#personal-projects','#collaboration']){

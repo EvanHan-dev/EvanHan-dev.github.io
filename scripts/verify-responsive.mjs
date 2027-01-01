@@ -5,7 +5,7 @@ import {resolve,join,extname,sep} from 'node:path';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 
 const root=resolve('dist');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -177,6 +177,17 @@ try{
     }
     await open(page,'/portal/learn/');
     assert.equal(await page.locator('#path-4 a[href="/portal/docs/network-idempotency/"]').count(),1);
+    await open(page,'/');
+    const profileCta=page.locator('.identity-about');
+    const secondaryCta=page.locator('.identity-hero .portal-actions a').first();
+    assert.equal(await profileCta.getAttribute('href'),'/about/');
+    const profileBounds=await profileCta.boundingBox(), secondaryBounds=await secondaryCta.boundingBox();
+    assert.ok(profileBounds&&secondaryBounds&&profileBounds.height>secondaryBounds.height,'primary developer CTA emphasis');
+    assert.ok(await page.locator('.factory-image').evaluate(img=>img.complete&&img.naturalWidth>0),'home factory image must load');
+    await profileCta.click();await page.waitForURL('**/about/');
+    assert.equal(await page.locator('a.portfolio-link').getAttribute('aria-current'),'page');
+    assert.ok(await page.locator('#experience').isVisible(),'portfolio experience');
+    await page.locator('#theme-toggle').click();await noOverflow(page,'dark portfolio',width);await page.locator('#theme-toggle').click();
     await open(page,'/');
     const toggle=page.locator('#mobile-menu-toggle');
     if(width<=960){

@@ -1,7 +1,7 @@
 ---
 import '../styles/portal.css';
 interface Props { title?: string; description?: string }
-const { title = 'EVAN DEVELOPERS', description = '새로운 것을 발견하고 배운 것을 기록하는 기술 지식과 개발 리소스' } = Astro.props;
+const { title = 'EVAN DEVELOPERS', description = '산업 물류 자동화 개발자 한지원의 포트폴리오, 기술 문서와 개발 기록' } = Astro.props;
 const nav = [['Docs','docs'],['Learn','learn'],['Tools','tools'],['Architecture','architecture'],['Projects','projects'],['Blog','blog'],['Search','search']];
 ---
 <!doctype html>
@@ -9,9 +9,9 @@ const nav = [['Docs','docs'],['Learn','learn'],['Tools','tools'],['Architecture'
 try { document.documentElement.dataset.theme = localStorage.getItem('portal-theme') === 'dark' ? 'dark' : 'light'; } catch {}
 </script></head><body>
 <a class="portal-skip" href="#main">본문 바로가기</a>
-<header class="portal-header"><div class="portal-wrap header-inner"><a class="portal-brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 26V15a9 9 0 0 1 18 0v11M12 26V15a4 4 0 0 1 8 0v11M12 20h8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/><circle cx="25" cy="5" r="1.7" fill="currentColor"/></svg></span> EVAN <span>Developers</span></a><div class="header-controls"><button id="theme-toggle" type="button" aria-label="테마 전환" aria-pressed="false">◐</button><button id="mobile-menu-toggle" type="button" aria-label="메뉴 열기" aria-controls="portal-nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><nav id="portal-nav" aria-label="주 메뉴">{nav.map(([label,path])=><a href={'/portal/'+path+'/'} aria-current={Astro.url.pathname.startsWith('/portal/'+path+'/')?'page':undefined}>{label}</a>)}<a class="mobile-about-link" href="/about/" aria-current={Astro.url.pathname==='/about/'?'page':undefined}>About</a></nav></div></header>
+<header class="portal-header"><div class="portal-wrap header-inner"><a class="portal-brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 26V15a9 9 0 0 1 18 0v11M12 26V15a4 4 0 0 1 8 0v11M12 20h8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/><circle cx="25" cy="5" r="1.7" fill="currentColor"/></svg></span> EVAN <span>Developers</span></a><div class="header-controls"><button id="theme-toggle" type="button" aria-label="테마 전환" aria-pressed="false">◐</button><button id="mobile-menu-toggle" type="button" aria-label="메뉴 열기" aria-controls="portal-nav" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><nav id="portal-nav" aria-label="주 메뉴"><a class="portfolio-link" href="/about/" aria-current={Astro.url.pathname==='/about/'?'page':undefined}>Portfolio</a>{nav.map(([label,path])=><a href={'/portal/'+path+'/'} aria-current={Astro.url.pathname.startsWith('/portal/'+path+'/')?'page':undefined}>{label}</a>)}</nav></div></header>
 <main id="main"><slot/></main>
-<footer class="portal-footer"><div class="portal-wrap footer-inner"><strong>EVAN DEVELOPERS</strong><span>A place to discover, learn & grow.</span><span class="footer-links"><a href="/about/" aria-current={Astro.url.pathname==='/about/'?'page':undefined}>About</a><a href="https://github.com/EvanHan-dev">GitHub ↗</a></span></div></footer>
+<footer class="portal-footer"><div class="portal-wrap footer-inner"><strong>EVAN DEVELOPERS</strong><span>Industrial automation software · Engineering notes</span><span class="footer-links"><a href="/about/" aria-current={Astro.url.pathname==='/about/'?'page':undefined}>Portfolio</a><a href="https://github.com/EvanHan-dev">GitHub ↗</a></span></div></footer>
 <script>
 const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
 button?.setAttribute('aria-pressed',String(document.documentElement.dataset.theme==='dark'));

@@ -25,6 +25,8 @@ for(const part of ['하드웨어와 소프트웨어, 사람을 연결하고','�
   if(!portfolio.includes(part))errors.push('Portfolio section missing: '+part);
 }
 if(!portfolio.includes('Portfolio</a>'))errors.push('Portfolio navigation missing');
+const portfolioOrder=["journey","career","experience","skills","approach","collaboration","personal-projects"].map(id=>portfolio.indexOf('id="'+id+'"'));
+if(portfolioOrder.some((position,i)=>position<0||(i>0&&position<=portfolioOrder[i-1])))errors.push('Portfolio sections are out of order');
 if(portfolio.includes('class="about-snapshot"')||portfolio.includes('AUTOMATION SOFTWARE DEVELOPER</div>'))errors.push('Portfolio hero still duplicates content');
 for(const [route,title] of [
   ['/blog/retrying-without-duplicates/','API 재시도 시 중복 요청 방지하기'],

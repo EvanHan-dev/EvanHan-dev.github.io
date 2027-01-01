@@ -187,6 +187,11 @@ try{
     await profileCta.click();await page.waitForURL('**/about/');
     assert.equal(await page.locator('a.portfolio-link').getAttribute('aria-current'),'page');
     assert.ok(await page.locator('#experience').isVisible(),'portfolio experience');
+    assert.ok(await page.locator('.profile-portrait').evaluate(img=>img.complete&&img.naturalWidth>0),'profile portrait must load');
+    assert.equal(await page.locator('.profile-contact time[datetime]').count(),1,'profile birth date');
+    assert.equal(await page.locator('.profile-contact a[href^="tel:"]').count(),1,'phone link');
+    assert.equal(await page.locator('.profile-contact a[href^="mailto:"]').count(),1,'email link');
+    await noOverflow(page,'profile portrait and contact',width);
     assert.match(await page.locator('#career').textContent(),/오픈에스지.*1년차/s);
     assert.match(await page.locator('#career').textContent(),/자동화사업본부.*시스템자동화팀 1파트.*연구원/s);
     for(const selector of ['#approach','#personal-projects','#collaboration']){

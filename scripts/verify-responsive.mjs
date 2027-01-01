@@ -187,6 +187,26 @@ try{
     await profileCta.click();await page.waitForURL('**/about/');
     assert.equal(await page.locator('a.portfolio-link').getAttribute('aria-current'),'page');
     assert.ok(await page.locator('#experience').isVisible(),'portfolio experience');
+    assert.match(await page.locator('#career').textContent(),/오픈에스지.*1년차/s);
+    assert.match(await page.locator('#career').textContent(),/자동화사업본부.*시스템자동화팀 1파트.*연구원/s);
+    for(const selector of ['#approach','#personal-projects','#collaboration']){
+      const region=page.locator(selector);
+      assert.equal(await region.locator('.exhibit').count(),1,selector+' visual example');
+      const title=await region.locator('h2').boundingBox(),body=await region.locator('.section-main').boundingBox();
+      assert.ok(title&&body,selector+' layout');
+      if(width>900)assert.ok(Math.abs(title.y-body.y)<2&&title.x+title.width<=body.x,selector+' heading beside body');
+      else assert.ok(title.y+title.height<=body.y,selector+' mobile heading above body');
+      if(width>=1120)assert.ok(await region.locator('h2').evaluate(el=>el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).lineHeight)+2),selector+' heading stays on one line');
+    }
+    const diagnosis=page.locator('[data-diagnosis]');
+    for(const [index,expected] of [[1,'원인 추적'],[2,'수정·재현'],[3,'재발 검증'],[0,'현상 확인']]){
+      const button=diagnosis.locator('button[data-step="'+index+'"]');
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      assert.equal(await diagnosis.locator('button[aria-pressed=true]').count(),1);
+      assert.equal(await diagnosis.locator('#diagnosis-title').textContent(),expected);
+    }
+    await noOverflow(page,'portfolio diagrams',width);
     await page.locator('#theme-toggle').click();await noOverflow(page,'dark portfolio',width);await page.locator('#theme-toggle').click();
     await open(page,'/');
     const toggle=page.locator('#mobile-menu-toggle');

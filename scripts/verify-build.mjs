@@ -18,13 +18,14 @@ for(const route of ['/blog/retrying-without-duplicates/','/portal/docs/network-i
 }
 const home=await readFile(await locate('/'),'utf8');
 const portfolio=await readFile(await locate('/about/'),'utf8');
-await locate('/images/automation-factory.webp');
-if(!home.includes('Meet the developer')||!home.includes('href="/about/"')||!home.includes('src="/images/automation-factory.webp"'))errors.push('Portfolio CTA or factory art missing');
+await locate('/images/automation-warehouse.webp');
+if(!home.includes('Meet the developer')||!home.includes('href="/about/"')||!home.includes('src="/images/automation-warehouse.webp"'))errors.push('Portfolio CTA or factory art missing');
 if(!home.includes('A little better,')||!home.includes('every day.'))errors.push('Pending motto changed unexpectedly');
-for(const part of ['하드웨어와 소프트웨어, 사람을 연결하고','신뢰할 수 있는 시스템을 만드는 데 집중합니다.','자동차 생산라인 AGV 구축 프로젝트','7개월 이상 소프트웨어 유지보수','일일 생산 목표 100대','현재는 Stocker 및 Lifter 제어 시스템','문제 해결과 성장 방식','개인 프로젝트와 AI 활용','협업과 개발 철학','동료가 되겠습니다.']){
+for(const part of ['하드웨어와 소프트웨어, 사람을 연결하고','설비 자동화 소프트웨어 개발자','오픈에스지','1년차 · 재직 중','자동화사업본부 · 시스템자동화팀 1파트 · 연구원','자동차 생산라인 AGV 구축 및 양산 대응','7개월 이상 소프트웨어 유지보수','일일 생산 목표 100대','Stocker · Lifter 통합 제어 시스템','문제 해결과 성장 방식','개인 프로젝트와 AI 활용','협업과 개발 철학','설비 장애 분석 흐름','AI 활용 개발 방식','설비 연동 협업']){
   if(!portfolio.includes(part))errors.push('Portfolio section missing: '+part);
 }
 if(!portfolio.includes('Portfolio</a>'))errors.push('Portfolio navigation missing');
+if(portfolio.includes('class="about-snapshot"')||portfolio.includes('AUTOMATION SOFTWARE DEVELOPER</div>'))errors.push('Portfolio hero still duplicates content');
 for(const [route,title] of [
   ['/blog/retrying-without-duplicates/','API 재시도 시 중복 요청 방지하기'],
   ['/portal/docs/network-idempotency/','Idempotency Key와 멱등성']

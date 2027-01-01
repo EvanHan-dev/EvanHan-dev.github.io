@@ -17,11 +17,17 @@ const diagnosis = [
 <article class="portal-wrap about-page">
   <a class="about-back" href="/">← Home</a>
   <header class="about-hero" id="profile">
-    <div>
+    <img class="profile-portrait" src="/images/developer-portrait.webp" alt="한지원 증명사진" width="413" height="531" decoding="async" fetchpriority="high"/>
+    <div class="profile-identity">
       <h1>Jiwon Han<span>.</span></h1>
       <p class="about-role">설비 자동화 소프트웨어 개발자</p>
-      <p class="about-lead">하드웨어와 소프트웨어, 사람을 연결하고 하나의 시스템으로 움직이게 만드는 개발자 한지원입니다.</p>
     </div>
+    <p class="about-lead">하드웨어와 소프트웨어, 사람을 연결하고 하나의 시스템으로 움직이게 만드는 개발자 한지원입니다.</p>
+    <dl class="profile-contact" aria-label="개인 및 연락처 정보">
+      <div><dt>생년월일</dt><dd><time datetime="1996-02-12">1996.02.12</time></dd></div>
+      <div><dt>TEL.</dt><dd><a href="tel:+821040294090">010-4029-4090</a></dd></div>
+      <div><dt>Email.</dt><dd><a href="mailto:evanhan.dev@gmail.com">evanhan.dev@gmail.com</a></dd></div>
+    </dl>
     <div class="portal-actions"><a class="portal-button primary" href="/portal/projects/">Projects →</a><a class="portal-button" href="https://github.com/EvanHan-dev">GitHub ↗</a></div>
   </header>
   <section class="about-section profile-section" id="journey">
@@ -137,12 +143,19 @@ if (data && panel) {
 <style>
 .about-page{max-width:1200px;padding-block:30px 65px}
 .about-back{font-size:14px;font-weight:650}
-.about-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;padding:40px 0 36px}
-.about-hero h1{font:750 clamp(46px,5.7vw,76px)/1.06 var(--sans);letter-spacing:-.055em;margin:0 0 10px}
+.about-hero{display:grid;grid-template-columns:140px minmax(0,1fr) auto;grid-template-areas:"portrait identity actions" "portrait lead actions" "portrait contact actions";gap:8px 24px;align-items:start;padding:36px 0 34px}
+.profile-portrait{grid-area:portrait;display:block;width:140px;height:auto;aspect-ratio:413/531;object-fit:contain;background:white;border:1px solid var(--line);border-radius:7px;align-self:start}
+.profile-identity{grid-area:identity;min-width:0}
+.profile-contact{grid-area:contact;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:5px 0 0;padding:0}
+.profile-contact>div{display:flex;gap:6px;align-items:baseline;min-width:0;flex-wrap:wrap;line-height:1.55}
+.profile-contact dt{color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
+.profile-contact dd{color:var(--fg);font-size:13px;font-weight:600;margin:0;overflow-wrap:anywhere;min-width:0}
+.profile-contact a{color:var(--fg)}.profile-contact a:hover{color:var(--accent)}
+ .about-hero h1{font:750 clamp(42px,4.7vw,64px)/1.06 var(--sans);letter-spacing:-.055em;margin:0 0 10px}
 .about-hero h1 span{color:var(--accent)}
-.about-role{font-size:16px;color:var(--accent);font-weight:650;margin:0 0 16px}
-.about-lead{font-size:clamp(18px,2.1vw,23px);line-height:1.65;color:var(--fg);font-weight:650;letter-spacing:-.025em;max-width:38em;margin:0}
-.about-hero .portal-actions{margin:0;justify-content:flex-end;gap:8px}
+.about-role{font-size:16px;color:var(--accent);font-weight:650;margin:0}
+.about-lead{grid-area:lead;font-size:clamp(16px,1.8vw,21px);line-height:1.65;color:var(--fg);font-weight:650;letter-spacing:-.025em;max-width:38em;margin:0}
+.about-hero .portal-actions{grid-area:actions;align-self:end;margin:0;justify-content:flex-end;gap:8px}
 .about-section{border-top:1px solid var(--line);padding:28px 0;scroll-margin-top:20px}
 .profile-section{display:grid;grid-template-columns:minmax(220px,25%) minmax(0,1fr);column-gap:28px;align-items:start}
 .profile-section>h2{grid-column:1;grid-row:1;align-self:start;font-size:clamp(19px,2vw,24px);line-height:1.45;margin:0}
@@ -209,7 +222,7 @@ if (data && panel) {
 .about-studies>div{padding:12px 0;border-top:1px solid var(--line)}
 .about-studies p{margin:4px 0 0;font-size:14px}
 @media(min-width:1120px){.profile-section{grid-template-columns:280px minmax(0,1fr)}.profile-section>h2{white-space:nowrap;font-size:23px}}
-@media(max-width:900px){.about-hero{grid-template-columns:1fr;gap:20px;padding:30px 0 34px}.about-hero .portal-actions{justify-content:flex-start}.profile-section{grid-template-columns:1fr;gap:12px}.profile-section>h2,.section-main{grid-column:1;grid-row:auto}.about-page{padding-block:24px 48px}.about-section{padding:26px 0}}
-@media(max-width:560px){.experience-card,.exhibit{padding:14px}.skill-list>div{grid-template-columns:1fr;gap:3px}.career-status{font-size:13px}.career-entry .career-team{font-size:14px}.diagnosis-flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.diagnosis-flow li:after{display:none}.flow-node{min-height:85px}.ai-flow{grid-template-columns:1fr;justify-items:stretch;gap:0}.ai-lanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.flow-arrow,.flow-arrow.join{height:25px;min-height:0;width:100%;margin:auto;transform:none}.flow-arrow::before{left:50%;right:auto;top:0;bottom:4px;border-top:0;border-left:1px solid currentColor}.flow-arrow::after{content:'▼';font-size:9px;line-height:1;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);border:0}.collab-sources{gap:6px}.collab-sources>div{padding:10px 3px}.collab-sources strong{font-size:12px}.collab-sources small{font-size:10px}}
+@media(max-width:900px){.about-hero{grid-template-columns:112px minmax(0,1fr);grid-template-areas:"portrait identity" "lead lead" "contact contact" "actions actions";align-items:center;gap:14px 18px;padding:28px 0 32px}.profile-portrait{width:112px}.about-hero .portal-actions{justify-content:flex-start}.profile-contact{margin:0}.profile-section{grid-template-columns:1fr;gap:12px}.profile-section>h2,.section-main{grid-column:1;grid-row:auto}.about-page{padding-block:24px 48px}.about-section{padding:26px 0}}
+@media(max-width:560px){.about-hero{grid-template-columns:88px minmax(0,1fr);gap:13px 12px}.profile-portrait{width:88px}.about-hero h1{font-size:clamp(32px,9vw,43px);margin-bottom:6px}.about-role{font-size:13px}.profile-contact{gap:6px 14px}.profile-contact dd{font-size:12px}.experience-card,.exhibit{padding:14px}.skill-list>div{grid-template-columns:1fr;gap:3px}.career-status{font-size:13px}.career-entry .career-team{font-size:14px}.diagnosis-flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.diagnosis-flow li:after{display:none}.flow-node{min-height:85px}.ai-flow{grid-template-columns:1fr;justify-items:stretch;gap:0}.ai-lanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.flow-arrow,.flow-arrow.join{height:25px;min-height:0;width:100%;margin:auto;transform:none}.flow-arrow::before{left:50%;right:auto;top:0;bottom:4px;border-top:0;border-left:1px solid currentColor}.flow-arrow::after{content:'▼';font-size:9px;line-height:1;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);border:0}.collab-sources{gap:6px}.collab-sources>div{padding:10px 3px}.collab-sources strong{font-size:12px}.collab-sources small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.flow-node{transition:none}}
 </style>
